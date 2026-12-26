@@ -16,13 +16,13 @@ export function Booking() {
   }, [stage]);
 
   return (
-    <div className="ticket relative mx-auto min-h-(--height) max-w-6xl">
-      {/* Loads under the ticket so it is ready, and takes no space until the
-          stub comes off: it may well be the taller of the two. */}
+    <div className="ticket relative mx-auto max-w-6xl">
+      {/* Loads under the ticket so it is ready, and always takes its space:
+          the ticket is cut to its size, so tearing it moves nothing. */}
       <div
         ref={calendar}
         tabIndex={-1}
-        className={`bg-paper rounded-lg p-5 outline-none sm:p-8 lg:p-12 ${stage === "ticket" ? "invisible absolute inset-0 overflow-clip" : "fade-in"}`}
+        className={`bg-paper grid min-h-(--height) rounded-lg p-5 outline-none sm:p-8 lg:p-12 ${stage === "ticket" ? "invisible" : "fade-in"}`}
       >
         <Picker />
       </div>

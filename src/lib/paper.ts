@@ -41,11 +41,15 @@ const stray = (u: number) => {
   return 3.5 + broad * 1.1 + fine * 3.2;
 };
 
-/** The sheet's right edge once its stub has been ripped off. */
-export const tornRight = `polygon(0 0,${Array.from({ length: 151 }, (_, i) => {
+const seam = Array.from({ length: 151 }, (_, i) => {
   const u = i / 150;
-  return `calc(100% - ${stray(u).toFixed(1)}px) ${pct(u)}`;
-}).join(",")},0 100%)`;
+  return [`calc(100% - ${stray(u).toFixed(1)}px)`, u] as const;
+});
+
+/** The sheet's edge once its stub has been ripped off: its right side... */
+export const tornRight = `polygon(0 0,${seam.map(([edge, u]) => `${edge} ${pct(u)}`).join(",")},0 100%)`;
+/** ...or its bottom, the same tear turned a quarter clockwise. */
+export const tornBottom = `polygon(100% 0,${seam.map(([edge, u]) => `${pct(1 - u)} ${edge}`).join(",")},0 0)`;
 
 /**
  * One slice of the stub's left edge, from `top` to `bottom` as shares of the

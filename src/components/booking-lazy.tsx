@@ -11,7 +11,7 @@ const Booking = dynamic(
   () => import("@/components/booking").then((m) => m.Booking),
   {
     ssr: false,
-    loading: () => <div className="h-132 lg:h-128" aria-busy="true" />,
+    loading: () => <div className="ticket h-(--height)" aria-busy="true" />,
   },
 );
 
@@ -25,7 +25,7 @@ export function BookingLazy() {
 
   return (
     <div ref={ref}>
-      {show ? <Booking /> : <div className="h-132 lg:h-128" />}
+      {show ? <Booking /> : <div className="ticket h-(--height)" />}
     </div>
   );
 }

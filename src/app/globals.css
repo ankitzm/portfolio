@@ -6,6 +6,9 @@
  * the sender has lived, and a reply. Flat colour only, no textures. This is
  * THE ONLY FILE ALLOWED TO CONTAIN COLOUR LITERALS.
  */
+/* Portrait phones and tablets: taller than they are wide. */
+@custom-variant tall (@media (max-aspect-ratio: 1/1));
+
 @theme {
   --color-mist: #e4edf3;
   --color-paper: #ffffff;
@@ -231,23 +234,52 @@ body {
     0 60px 80px -30px rgb(16 27 54 / 0.35);
 }
 
-/* A letter that was folded in three: two creases, lit from above. */
+/* A letter folded in three; hero.tsx turns each part about its crease. */
 .letter-paper {
   background-color: var(--color-paper);
   --light: linear-gradient(
     180deg,
-    transparent 24%,
-    rgb(16 27 54 / 0.035) 33.1%,
-    rgb(16 27 54 / 0.13) 33.3%,
-    transparent 33.6%,
-    transparent 58%,
-    rgb(16 27 54 / 0.04) 66.4%,
-    rgb(16 27 54 / 0.13) 66.6%,
-    transparent 66.9%
+    transparent 70%,
+    rgb(16 27 54 / var(--crease, 0))
   );
+}
+
+/* Shading gathers toward a crease, which is a hairline in itself. */
+.letter-creased {
+  --crease: 0.045;
+  box-shadow: inset 0 -1px 0 rgb(16 27 54 / 0.13);
+}
+
+.letter-shadow {
   box-shadow:
     0 1px 2px rgb(16 27 54 / 0.18),
     0 18px 34px -14px rgb(16 27 54 / 0.25);
+}
+
+.letter-text {
+  font-size: clamp(1.05rem, min(3.1vw, 5.2svh), 3.25rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .scene-stage {
+    --mail-height: calc((100vw - 1.5rem) * 0.76);
+    --mail-top: calc((100svh - var(--bar) - var(--mail-height) - 10rem) / 2);
+  }
+  .envelope-size {
+    top: var(--mail-top);
+    bottom: auto;
+    height: var(--mail-height);
+  }
+  .scene-beside {
+    top: calc(var(--mail-top) + var(--mail-height) + 1.75rem);
+  }
+  .letter-text {
+    font-size: clamp(1.05rem, min(5.7vw, 3svh), 3rem);
+  }
 }
 
 /* Cancellation ink soaks into whatever is under it. */
@@ -257,19 +289,38 @@ body {
 }
 
 /*
- * The ticket. Its height is fixed so the stub can be cut into bands of a
- * known size; everything 3D about the tear is measured in --band.
+ * The ticket, and the calendar it lies on. --height is what the calendar
+ * needs, so nothing below moves while it loads or when it is uncovered.
  */
 .ticket {
-  --height: 33rem;
-  --stub: 5.75rem;
-  --band: calc(var(--height) / var(--bands));
+  --height: 35.25rem;
 }
 
 @media (width >= 64rem) {
   .ticket {
-    --height: 32rem;
+    --height: 37.125rem; /* whole px per band */
+  }
+}
+
+/*
+ * --length is how long the seam is: the ticket's width with the stub below,
+ * its height with the stub beside. The stub is cut into bands of it, and
+ * everything 3D about the tear is measured in --band.
+ */
+.ticket-seam {
+  container-type: size;
+}
+
+.ticket-seam > * {
+  --stub: 5.75rem;
+  --length: 100cqw;
+  --band: calc(var(--length) / var(--bands));
+}
+
+@media (width >= 64rem) {
+  .ticket-seam > * {
     --stub: 15rem;
+    --length: 100cqh;
   }
 }
 
@@ -281,6 +332,27 @@ body {
     rgb(16 27 54 / 0.05) 98%,
     rgb(16 27 54 / 0.12)
   );
+}
+
+.ticket-sheet {
+  clip-path: var(--torn-bottom);
+}
+
+@media (width >= 64rem) {
+  .ticket-sheet {
+    clip-path: var(--torn-right);
+  }
+}
+
+@media (width < 64rem) {
+  .ticket-sheet {
+    --light: linear-gradient(
+      180deg,
+      transparent 78%,
+      rgb(16 27 54 / 0.04) 98%,
+      rgb(16 27 54 / 0.1)
+    );
+  }
 }
 
 .ticket-print {
@@ -386,15 +458,33 @@ body {
     display: none !important;
   }
   .scene-front,
-  .scene-letter {
+  .scene-letter,
+  .scene-beside {
     position: relative !important;
     inset: auto !important;
     margin: 0 1rem 1rem;
     transform: none !important;
+    opacity: 1 !important;
     visibility: visible !important;
   }
-  .scene-front {
+  .letter-fold {
+    transform: none !important;
+  }
+  .letter-shade {
+    display: none;
+  }
+  .letter-shadow {
+    inset: 0 !important;
+  }
+  .scene-front,
+  .scene-beside {
     order: -1;
+  }
+  .scene-front,
+  .scene-letter {
+    height: var(--mail-height, calc(100svh - var(--bar) - 1rem));
+  }
+  .scene-letter {
     height: calc(100svh - var(--bar) - 1rem);
   }
   .wipe {

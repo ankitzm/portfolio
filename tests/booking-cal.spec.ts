@@ -29,6 +29,9 @@ for (const vp of [
       ),
     );
 
+    // The calendar and its times take turns, and the stub is at the bottom.
+    const small = vp.width < 1024;
+    const slots = page.locator("[data-slot]");
     let answer = 400;
     let sent: Record<string, unknown> = {};
     await page.route("https://api.cal.com/v2/bookings", (route) => {
@@ -38,22 +41,52 @@ for (const vp of [
 
     await page.goto("/");
     await page.locator("#booking").scrollIntoViewIfNeeded();
-    await page.getByRole("button", { name: /tear here/i }).click();
-    const slots = page.locator("[data-slot]");
-    await expect(slots.first()).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator("[data-sheet]")).toHaveCount(0);
-
+    // Loaded, but still under the ticket.
+    await slots.first().waitFor({ state: "attached", timeout: 20_000 });
     const height = () =>
       page.evaluate(() => document.documentElement.scrollHeight);
     const start = await height();
-    const still = async (step: string) =>
-      expect(await height(), `page height after ${step}`).toBe(start);
+    const seam = await page.evaluate(() => {
+      const [sheet, stub] = ["sheet", "stub"].map((name) =>
+        document.querySelector(`[data-${name}]`)!.getBoundingClientRect(),
+      );
+      return stub.top >= sheet.bottom - 1 ? "below" : "beside";
+    });
+    expect(seam).toBe(small ? "below" : "beside");
+    await page.getByRole("button", { name: /tear here/i }).click();
+    const days = page.locator("[aria-pressed=false]:enabled");
+    await expect(days.first()).toBeVisible();
+    await expect(page.locator("[data-sheet]")).toHaveCount(0);
 
-    await page.locator("[aria-pressed=false]:enabled").first().click();
+    // Card at the top of the screen: from here no step should scroll either.
+    await page.evaluate(() =>
+      window.scrollBy({
+        top:
+          document.querySelector(".ticket")!.getBoundingClientRect().top - 72,
+        behavior: "instant",
+      }),
+    );
+    const top = await page.evaluate(() => Math.round(scrollY));
+    const still = async (step: string) => {
+      expect(await height(), `page height after ${step}`).toBe(start);
+      if (vp.height < 700) return; // too short to see a whole step at once
+      await page.waitForTimeout(400); // a smooth scroll would show by now
+      const now = await page.evaluate(() => Math.round(scrollY));
+      expect(now, `scroll after ${step}`).toBe(top);
+    };
+
+    await still("the tear");
+    await days.first().click();
+    await expect(slots.first()).toBeVisible();
     await still("another day");
+    if (small) {
+      await page.getByRole("button", { name: "Change day" }).click();
+      await still("back to the days");
+    }
     await page.getByRole("button", { name: "Next month" }).click();
     await still("next month");
     await page.getByRole("button", { name: "Previous month" }).click();
+    if (small) await days.first().click();
 
     await slots.last().click();
     const name = page.getByLabel("Name");

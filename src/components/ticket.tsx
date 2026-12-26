@@ -4,7 +4,7 @@ import { animate, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, type CSSProperties } from "react";
 
 import { Barcode } from "@/components/barcode";
-import { tornLeft, tornRight } from "@/lib/paper";
+import { tornBottom, tornLeft, tornRight } from "@/lib/paper";
 import { drawShot, type Point } from "@/lib/web";
 
 /** The stub is a chain of this many bands, each hinged on the one below. */
@@ -59,14 +59,17 @@ const details = [
 
 function StubPrint() {
   return (
-    <div className="ticket-print ticket-paper text-paper flex h-(--height) flex-col items-center justify-between rounded-r-lg py-7 lg:items-stretch lg:p-9">
-      <Barcode
-        value="LETS-TALK"
-        className="h-14 w-36 origin-center translate-y-12 rotate-90 lg:h-36 lg:w-full lg:translate-y-0 lg:rotate-0"
-      />
-      <p className="text-lg leading-tight font-semibold text-balance whitespace-nowrap max-lg:rotate-180 max-lg:[writing-mode:vertical-rl] lg:text-3xl lg:tracking-tight lg:whitespace-normal">
-        Tear here to book
-      </p>
+    <div className="ticket-print ticket-paper text-paper relative h-(--length) rounded-r-lg">
+      {/* Below the sheet the whole stub lies on its side; turn this back. */}
+      <div className="flex items-center justify-between gap-6 px-5 max-lg:absolute max-lg:top-1/2 max-lg:left-1/2 max-lg:h-(--stub) max-lg:w-(--length) max-lg:-translate-1/2 max-lg:-rotate-90 sm:px-8 lg:h-full lg:flex-col-reverse lg:items-stretch lg:p-9">
+        <p className="text-xl leading-tight font-semibold tracking-tight text-balance lg:text-3xl">
+          Tear here to book
+        </p>
+        <Barcode
+          value="LETS-TALK"
+          className="h-12 w-32 shrink-0 sm:w-48 lg:h-36 lg:w-full"
+        />
+      </div>
     </div>
   );
 }
@@ -142,15 +145,17 @@ function Slice({ i }: { i: number }) {
 type Field = {
   ctx: CanvasRenderingContext2D;
   width: number;
+  height: number;
   left: number;
   sheet: { w: number; h: number };
-  stub: { x: number; w: number };
+  stub: { x: number; y: number; w: number; h: number };
   ink: string;
   silk: string;
 };
 
 /**
- * A call as a paper ticket. Pressing it rips the stub off, top to bottom,
+ * A call as a paper ticket, its stub on the right, or along the bottom where
+ * there is no room beside. Pressing it rips the stub off, end to end,
  * the freed part curling toward you while the rest still holds. Then a web
  * shoots in from each edge of the screen, sticks, tightens, and yanks its
  * half away. One clock drives it all; frames are written straight to the DOM.
@@ -212,26 +217,32 @@ export function Ticket({
       width: 0,
       left: 0,
       sheet: { w: 0, h: 0 },
-      stub: { x: 0, w: 0 },
+      stub: { x: 0, y: 0, w: 0, h: 0 },
     };
+    // The halves part across the seam, whichever way it runs.
+    const below = stub.offsetWidth > stub.offsetHeight;
+    const part = (n: number) => (below ? [0, n] : [n, 0]);
+    const [sheetX, sheetY] = part(-5 * s);
+    const [stubX, stubY] = part(9 * s);
+    const [shadeX, shadeY] = below ? [6 * s, 14 * s] : [26 * s, 18 * s];
     const l = pull(t, LEFT);
     const r = pull(t, RIGHT);
     const loose = smooth(t / 0.3);
 
     // The sheet is held down by the other hand, and strains.
     const strain = Math.sin(s * 31) * 0.12 * s * (1 - s) * 4;
-    const sheetMove = `perspective(${PERSPECTIVE}px) translate3d(${-5 * s - 6 * loose + l.knock - 12 * l.lean - (left + page.w + 260) * l.gone}px, ${5 * loose - 10 * l.lean - 70 * l.gone}px, ${40 * l.lean}px) rotateY(${-7 * l.lean - 38 * l.gone}deg) rotateZ(${-0.5 * s + strain - 0.8 * loose + 1.5 * l.lean + 13 * l.gone + l.knock * 0.06}deg)`;
+    const sheetMove = `perspective(${PERSPECTIVE}px) translate3d(${sheetX - 6 * loose + l.knock - 12 * l.lean - (left + page.w + 260) * l.gone}px, ${sheetY + 5 * loose - 10 * l.lean - 70 * l.gone}px, ${40 * l.lean}px) rotateY(${-7 * l.lean - 38 * l.gone}deg) rotateZ(${-0.5 * s + strain - 0.8 * loose + 1.5 * l.lean + 13 * l.gone + l.knock * 0.06}deg)`;
     sheet.style.transform = sheetMove;
 
     const away = width - left - tab.x + 260;
-    const stubMove = `translate3d(${9 * s + 10 * loose - r.knock + 14 * r.lean + away * r.gone}px, ${16 * loose - 14 * r.lean - 90 * r.gone}px, ${60 * r.lean}px) rotateY(${12 * r.lean + 42 * r.gone}deg) rotateZ(${1.2 * s + 5 * loose - 7 * r.lean - 20 * r.gone - r.knock * 0.15}deg)`;
+    const stubMove = `translate3d(${stubX + 10 * loose - r.knock + 14 * r.lean + away * r.gone}px, ${stubY + 16 * loose - 14 * r.lean - 90 * r.gone}px, ${60 * r.lean}px) rotateY(${12 * r.lean + 42 * r.gone}deg) rotateZ(${1.2 * s + 5 * loose - 7 * r.lean - 20 * r.gone - r.knock * 0.15}deg)`;
     stub.style.transform = stubMove;
     shadow.style.opacity = `${0.25 + 0.75 * smooth(s * 1.4) * (1 - 0.6 * loose)}`;
-    shadow.style.transform = `translate(${26 * s + 6 * loose + away * r.gone}px, ${18 * s + 14 * loose}px) scaleY(${1 - 0.35 * s * Math.max(0, spring)})`;
+    shadow.style.transform = `translate(${shadeX + 6 * loose + away * r.gone}px, ${shadeY + 14 * loose}px) scale${below ? "X" : "Y"}(${1 - 0.35 * s * Math.max(0, spring)})`;
 
     if (!t || !field.current) return;
-    const { ctx, ink, silk } = field.current;
-    ctx.clearRect(0, 0, width, page.h + MARGIN * 2);
+    const { ctx, height, ink, silk } = field.current;
+    ctx.clearRect(0, 0, width, height);
 
     // Paper to canvas, through the very transforms just set, so the silk
     // stays stuck however the paper turns.
@@ -248,13 +259,12 @@ export function Ticket({
     };
     const stubIs = new DOMMatrix(stubMove);
     const onStub = (x: number, y: number): Point => {
-      const p = stubIs.transformPoint({ x: x - tab.w / 2, y: y - page.h / 2 });
-      // The stub's parent holds the perspective, centred at 30% 50%.
+      const p = stubIs.transformPoint({ x: x - tab.w / 2, y: y - tab.h / 2 });
+      // The stub's parent holds the perspective, centred at 50% 50%.
       const near = PERSPECTIVE / (PERSPECTIVE - p.z);
-      const eye = tab.w * 0.3;
       return {
-        x: left + tab.x + eye + (p.x + tab.w / 2 - eye) * near,
-        y: MARGIN + page.h / 2 + p.y * near,
+        x: left + tab.x + tab.w / 2 + p.x * near,
+        y: MARGIN + tab.y + tab.h / 2 + p.y * near,
       };
     };
     const radius = Math.min(150, page.w * 0.34);
@@ -279,10 +289,10 @@ export function Ticket({
       ctx,
       {
         ...r,
-        from: { x: width + 30 + 900 * r.gone, y: MARGIN - 60 },
-        hit: { x: tab.w * 0.52, y: page.h * 0.46 },
+        from: { x: width + 30 + 900 * r.gone, y: MARGIN + tab.y - 60 },
+        hit: { x: tab.w * 0.52, y: tab.h * 0.46 },
         place: onStub,
-        radius: Math.min(radius, tab.w * 0.62),
+        radius: Math.min(radius, Math.min(tab.w, tab.h) * 0.62),
         time: t + 1,
       },
       ink,
@@ -296,7 +306,10 @@ export function Ticket({
     const ctx = canvas.current?.getContext("2d");
     if (!el || !ctx) return;
     const box = el.getBoundingClientRect();
-    const stubWidth = el.querySelector<HTMLElement>("[data-stub]")!.offsetWidth;
+    const [sheet, stub] = ["sheet", "stub"].map((name) => {
+      const half = el.querySelector<HTMLElement>(`[data-${name}]`)!;
+      return { w: half.offsetWidth, h: half.offsetHeight };
+    });
     const width = document.documentElement.clientWidth;
     const height = box.height + MARGIN * 2;
     const density = Math.min(2, devicePixelRatio);
@@ -309,9 +322,10 @@ export function Ticket({
     field.current = {
       ctx,
       width,
+      height,
       left: box.left,
-      sheet: { w: box.width - stubWidth, h: box.height },
-      stub: { x: box.width - stubWidth, w: stubWidth },
+      sheet,
+      stub: { ...stub, x: box.width - stub.w, y: box.height - stub.h },
       ink: colours.getPropertyValue("--color-ink"),
       silk: colours.getPropertyValue("--color-paper"),
     };
@@ -362,12 +376,17 @@ export function Ticket({
       onPointerEnter={(e) => e.pointerType === "mouse" && peek(0.16)}
       onPointerLeave={() => peek(0)}
       style={{ "--bands": BANDS } as CSSProperties}
-      className="ticket absolute inset-x-0 top-0 z-10 flex h-(--height) cursor-pointer"
+      className="ticket-seam absolute inset-0 z-10 flex cursor-pointer flex-col lg:flex-row"
     >
-      <div data-sheet className="stamp-shadow min-w-0 flex-1">
+      <div data-sheet className="stamp-shadow min-h-0 min-w-0 flex-1">
         <div
-          className="ticket-paper -mr-2 flex h-full flex-col rounded-l-lg p-5 pr-8 lg:p-12 lg:pr-16"
-          style={{ clipPath: tornRight }}
+          className="ticket-paper ticket-sheet flex h-[calc(100%+0.5rem)] flex-col rounded-t-lg p-5 pb-8 sm:p-8 sm:pb-11 lg:-mr-2 lg:h-full lg:rounded-l-lg lg:rounded-tr-none lg:p-12 lg:pr-16"
+          style={
+            {
+              "--torn-bottom": tornBottom,
+              "--torn-right": tornRight,
+            } as CSSProperties
+          }
         >
           <p className="text-ink-soft font-medium lg:text-lg">
             Discovery call, first class
@@ -410,7 +429,7 @@ export function Ticket({
 
       <div
         style={{ perspective: PERSPECTIVE }}
-        className="relative w-(--stub) shrink-0 perspective-origin-[30%_50%]"
+        className="relative h-(--stub) shrink-0 lg:h-auto lg:w-(--stub)"
       >
         <div
           data-shadow
@@ -421,12 +440,15 @@ export function Ticket({
           data-stub
           className="absolute inset-0 transform-3d"
         >
-          <Band i={BANDS - 1} />
+          {/* Built upright, seam on the left. Laid down, the seam is on top. */}
+          <div className="absolute top-1/2 left-1/2 h-(--length) w-(--stub) -translate-1/2 rotate-90 transform-3d lg:rotate-0">
+            <Band i={BANDS - 1} />
+          </div>
         </div>
         {/* No onClick: clicks and Enter bubble to the ticket's handler. */}
         <button
           type="button"
-          className="absolute inset-0 cursor-pointer rounded-r-lg"
+          className="absolute inset-0 cursor-pointer rounded-b-lg lg:rounded-l-none lg:rounded-r-lg"
         >
           <span className="sr-only">Tear here to book</span>
         </button>

@@ -2,11 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { Mona_Sans } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
-import { MotionProvider } from "@/components/reveal";
-import { ConsoleEgg } from "@/components/console-egg";
-import { SmoothScroll } from "@/components/smooth-scroll";
+import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
+import { MotionProvider } from "@/components/layout/motion-provider";
+import { ConsoleEgg } from "@/components/layout/console-egg";
+import { SmoothScroll } from "@/components/layout/smooth-scroll";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const mona = Mona_Sans({

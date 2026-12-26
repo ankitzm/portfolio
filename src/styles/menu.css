@@ -1,0 +1,27 @@
+/* The full-screen menu on phones: a native dialog that drops like a blind. */
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: var(--color-vermilion);
+  color: var(--color-paper);
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.45s var(--ease-paper),
+    display 0.45s allow-discrete,
+    overlay 0.45s allow-discrete;
+}
+
+.menu:not([open]) {
+  transform: translateY(-100%);
+}
+
+@starting-style {
+  .menu[open] {
+    transform: translateY(-100%);
+  }
+}

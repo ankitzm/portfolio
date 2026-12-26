@@ -1,16 +1,17 @@
 import Link from "next/link";
+import { preload } from "react-dom";
 
-import { AddressList } from "@/components/addresses";
-import { BookingLazy } from "@/components/booking-lazy";
-import { Enclosures } from "@/components/enclosures";
-import { Hero } from "@/components/hero";
-import { getExperience, getProjects } from "@/lib/data";
+import paper from "@/assets/paper.webp";
+import { AddressList } from "@/components/experience/addresses";
+import { BookingLazy } from "@/components/booking/booking-lazy";
+import { Enclosures } from "@/components/projects/enclosures";
+import { Hero } from "@/components/hero/hero";
+import { experience, projects } from "@/content";
 
-export default async function Home() {
-  const [projects, experience] = await Promise.all([
-    getProjects(),
-    getExperience(),
-  ]);
+export default function Home() {
+  // The envelope is the first thing on screen, and its paper is only named
+  // in the stylesheet, where the browser would find it late.
+  preload(paper.src, { as: "image", fetchPriority: "high" });
 
   return (
     <main>
@@ -24,7 +25,7 @@ export default async function Home() {
           </h2>
           <Link
             href="/projects"
-            className="bg-ink text-paper hover:bg-vermilion rounded-full px-7 py-4 text-lg font-semibold transition-colors"
+            className="bg-ink text-paper hover:bg-vermilion pill text-lg"
           >
             See all projects
           </Link>

@@ -15,7 +15,7 @@ export default function NotFound() {
           </h1>
           <Link
             href="/"
-            className="bg-paper text-ink hover:bg-ink hover:text-paper mt-8 inline-block rounded-full px-7 py-4 text-lg font-semibold transition-colors"
+            className="bg-paper text-ink hover:bg-ink hover:text-paper pill mt-8 inline-block text-lg"
           >
             Go to the homepage
           </Link>

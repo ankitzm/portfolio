@@ -66,7 +66,7 @@ for (const vp of [
         bottom: box.bottom,
         share: Math.max(box.width / innerWidth, box.height / innerHeight),
         bodyText: parseFloat(getComputedStyle(document.body).fontSize),
-        flaps: [...document.querySelectorAll(".scene-back > .origin-top")].map(
+        flaps: [...document.querySelectorAll("[data-flap]")].map(
           (el) => el.getBoundingClientRect().top,
         ),
         text: parts.map((el) => {

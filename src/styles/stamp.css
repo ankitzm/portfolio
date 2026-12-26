@@ -1,0 +1,48 @@
+:root {
+  --hole: 0.25rem;
+  --pitch: 0.8125rem;
+}
+
+/*
+ * Real perforations: half-holes centred on the paper's edge, a whole number
+ * per side, so corners are always full teeth. A mask clips its own element's
+ * shadow and focus ring, so put those on a parent.
+ */
+.perf {
+  --dot: #000 calc(var(--hole) - 0.4px), transparent var(--hole);
+  mask:
+    linear-gradient(#000 0 0),
+    radial-gradient(circle at 50% 0, var(--dot)) top left / var(--pitch)
+      var(--hole) round no-repeat,
+    radial-gradient(circle at 50% 100%, var(--dot)) bottom left / var(--pitch)
+      var(--hole) round no-repeat,
+    radial-gradient(circle at 0 50%, var(--dot)) top left / var(--hole)
+      var(--pitch) no-repeat round,
+    radial-gradient(circle at 100% 50%, var(--dot)) top right / var(--hole)
+      var(--pitch) no-repeat round;
+  mask-composite: exclude, add, add, add, add;
+}
+
+.perf-lg {
+  --hole: clamp(5px, 0.62vw, 0.625rem);
+  --pitch: clamp(16px, 1.9vw, 1.875rem);
+}
+
+/*
+ * Behind a stamp that slides over another: the row of holes on its leading
+ * edge is left open to whatever it is crossing, the sides show the ground.
+ */
+.perf-over {
+  background: linear-gradient(transparent var(--hole), var(--color-mist) 0);
+}
+
+.stamp-shadow {
+  filter: drop-shadow(0 1px 1px rgb(16 27 54 / 0.2))
+    drop-shadow(0 8px 18px rgb(16 27 54 / 0.12));
+}
+
+/* Cancellation ink soaks into whatever is under it. */
+.ink-stamp {
+  mix-blend-mode: multiply;
+  opacity: 0.72;
+}

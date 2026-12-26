@@ -1,23 +1,17 @@
 import type { Metadata } from "next";
-
 import Link from "next/link";
 
-import { ProjectLinks } from "@/components/project-links";
+import { ProjectLinks } from "@/components/projects/project-links";
 import { Reveal } from "@/components/reveal";
-import { Stamp } from "@/components/stamp";
-import { getProjects } from "@/lib/data";
+import { Stamp } from "@/components/projects/stamp";
+import { projects } from "@/content";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const projects = await getProjects();
-  return {
-    title: "Projects — Ankit Singh",
-    description: `${projects.length} shipped projects across web3, AI and developer tools, collected as a stamp album.`,
-  };
-}
+export const metadata: Metadata = {
+  title: "Projects — Ankit Singh",
+  description: `${projects.length} shipped projects across web3, AI and developer tools, collected as a stamp album.`,
+};
 
-export default async function ProjectsPage() {
-  const projects = await getProjects();
-
+export default function ProjectsPage() {
   return (
     <main className="gutter pt-[clamp(3rem,7vw,7rem)] pb-[clamp(6rem,11vw,11rem)]">
       <h1 className="title text-[clamp(4rem,15vw,17rem)]">Stamp album</h1>
@@ -28,13 +22,13 @@ export default async function ProjectsPage() {
       <ul className="grid gap-x-[clamp(1.5rem,2.6vw,3rem)] gap-y-16 sm:grid-cols-2 md:gap-y-24 xl:grid-cols-3">
         {projects.map((project, i) => (
           <li key={project.name}>
-            <Reveal delay={(i % 3) * 0.07}>
+            <Reveal delay={(i % 3) * 0.07} above={i < 3}>
               <article>
                 <div className="ease-paper transition-transform duration-500 hover:-translate-y-1.5 hover:-rotate-1">
                   <Stamp
                     image={project.image}
                     sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 92vw"
-                    eager={i < 3}
+                    first={i === 0}
                   />
                 </div>
                 <h2 className="title mt-7 text-[clamp(2.1rem,3vw,3.25rem)]">

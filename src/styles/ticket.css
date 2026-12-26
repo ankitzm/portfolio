@@ -1,0 +1,81 @@
+/*
+ * The ticket, and the calendar it lies on. --height is what the calendar
+ * needs, so nothing below moves while it loads or when it is uncovered.
+ */
+.ticket {
+  --height: 35.25rem;
+}
+
+@media (width >= 64rem) {
+  .ticket {
+    --height: 37.125rem; /* whole px per band */
+  }
+}
+
+/*
+ * --length is how long the seam is: the ticket's width with the stub below,
+ * its height with the stub beside. The stub is cut into bands of it, and
+ * everything 3D about the tear is measured in --band.
+ */
+.ticket-seam {
+  container-type: size;
+}
+
+.ticket-seam > * {
+  --stub: 5.75rem;
+  --length: 100cqw;
+  --band: calc(var(--length) / var(--bands));
+}
+
+@media (width >= 64rem) {
+  .ticket-seam > * {
+    --stub: 15rem;
+    --length: 100cqh;
+  }
+}
+
+.ticket-paper {
+  background-color: var(--color-paper);
+  --light: linear-gradient(
+    90deg,
+    transparent 70%,
+    rgb(16 27 54 / 0.05) 98%,
+    rgb(16 27 54 / 0.12)
+  );
+}
+
+.ticket-sheet {
+  clip-path: var(--torn-bottom);
+}
+
+@media (width >= 64rem) {
+  .ticket-sheet {
+    clip-path: var(--torn-right);
+  }
+}
+
+@media (width < 64rem) {
+  .ticket-sheet {
+    --light: linear-gradient(
+      180deg,
+      transparent 78%,
+      rgb(16 27 54 / 0.04) 98%,
+      rgb(16 27 54 / 0.1)
+    );
+  }
+}
+
+.ticket-print {
+  --light: linear-gradient(90deg, rgb(0 0 0 / 0.16), transparent 9%);
+  background-color: var(--color-cobalt);
+}
+
+/* Punched holes: what the stub is meant to come off along. */
+.ticket-holes {
+  mask: radial-gradient(
+      circle at 0 50%,
+      transparent 0.1875rem,
+      #000 calc(0.1875rem + 0.4px)
+    )
+    0 0 / 100% 0.75rem;
+}

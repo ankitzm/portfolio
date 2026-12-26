@@ -1,0 +1,12 @@
+/*
+ * Real paper, for things you handle: envelope, letter, ticket. Grounds stay
+ * flat. paper.webp is a transparent tile of light and dark flecks.
+ */
+.envelope-paper,
+.letter-paper,
+.ticket-paper {
+  background-image: url("../assets/paper.webp"), var(--light, none);
+  background-size:
+    16rem,
+    100% 100%;
+}

@@ -5,8 +5,8 @@ import dynamic from "next/dynamic";
 import { useRef } from "react";
 import { preconnect } from "react-dom";
 
-// Cal.com embed is ~400K; keep it out of the initial bundle. Load it only
-// once the booking section nears the viewport.
+// Keep the ticket and picker out of the initial bundle, and ask Cal.com for
+// open times only once the booking section nears the viewport.
 const Booking = dynamic(
   () => import("@/components/booking").then((m) => m.Booking),
   {
@@ -17,8 +17,8 @@ const Booking = dynamic(
 
 export function BookingLazy() {
   // SSR-hoisted into <head> (this wrapper renders on the server; Booking does
-  // not), so the cal.com connection is warm before the embed mounts.
-  preconnect("https://app.cal.com");
+  // not), so the connection is warm before the picker asks for times.
+  preconnect("https://api.cal.com", { crossOrigin: "anonymous" });
 
   const ref = useRef<HTMLDivElement>(null);
   const show = useInView(ref, { once: true, margin: "600px" });

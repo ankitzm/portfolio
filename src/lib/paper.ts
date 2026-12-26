@@ -32,7 +32,9 @@ const noise = (i: number) => {
   return n - Math.floor(n);
 };
 
-/** How far the torn edge strays, in px, at a share `u` of its length. */
+const rem = (px: number) => `${+(px / 16).toFixed(3)}rem`;
+
+/** How far the torn edge strays, in px on a laptop, at a share `u` of its length. */
 const stray = (u: number) => {
   const at = u * 150;
   const i = Math.floor(at);
@@ -43,7 +45,7 @@ const stray = (u: number) => {
 
 const seam = Array.from({ length: 151 }, (_, i) => {
   const u = i / 150;
-  return [`calc(100% - ${stray(u).toFixed(1)}px)`, u] as const;
+  return [`calc(100% - ${rem(stray(u))})`, u] as const;
 });
 
 /** The sheet's edge once its stub has been ripped off: its right side... */
@@ -64,7 +66,7 @@ export function tornLeft(top: number, bottom: number, inset: number) {
     const ragged = inset
       ? inset * (0.35 + noise(Math.floor(u * 170) + 900))
       : 0;
-    return `${(7 - stray(u) + ragged).toFixed(1)}px ${pct(t)}`;
+    return `${rem(7 - stray(u) + ragged)} ${pct(t)}`;
   });
   return `polygon(100% 0,100% 100%,${edge.join(",")})`;
 }

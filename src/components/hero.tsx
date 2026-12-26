@@ -119,7 +119,7 @@ function Fold({
       style={{
         rotateX,
         originY: hinge === "bottom" ? 1 : 0,
-        transformPerspective: 2400,
+        transformPerspective: "150rem",
       }}
       // The top part is folded down last, so it lies over the bottom one.
       className={`letter-fold relative min-h-0 transform-3d ${hinge === "bottom" ? "z-10" : ""}`}
@@ -258,7 +258,7 @@ export function Hero({ projectCount }: { projectCount: number }) {
     y: envelopeY,
     scale,
     rotateY: backTurn,
-    transformPerspective: 3000,
+    transformPerspective: "187.5rem",
     visibility: backSeen,
   };
   const sheet =
@@ -295,7 +295,8 @@ export function Hero({ projectCount }: { projectCount: number }) {
             visibility: letterSeen,
             gridTemplateRows: FOLDS.map((part) => `${part}fr`).join(" "),
           }}
-          className={`scene-letter ${sheet} z-10 grid`}
+          // Lying open on a large screen it leaves a tenth of it free.
+          className={`scene-letter ${sheet} z-10 grid lg:inset-x-[5%] lg:inset-y-[5%]`}
         >
           <motion.div
             style={{ top: shadowTop, bottom: shadowBottom }}
@@ -345,7 +346,7 @@ export function Hero({ projectCount }: { projectCount: number }) {
             style={{
               height: `${FLAP * 100}%`,
               rotateX: flap,
-              transformPerspective: 1800,
+              transformPerspective: "112.5rem",
             }}
             className="relative origin-top"
           >
@@ -375,7 +376,7 @@ export function Hero({ projectCount }: { projectCount: number }) {
             scale,
             rotate: tilt,
             rotateY: frontTurn,
-            transformPerspective: 3000,
+            transformPerspective: "187.5rem",
             visibility: frontSeen,
           }}
           className={`scene-front ${mail} envelope-paper envelope-front text-paper tall:p-[4.5vw] z-40 flex flex-col justify-between rounded-lg p-5 md:p-[clamp(1.75rem,3vw,3.5rem)] [@media(max-height:30rem)]:p-4`}
@@ -406,7 +407,7 @@ export function Hero({ projectCount }: { projectCount: number }) {
                     <Image
                       src={portrait}
                       alt="Ankit Singh"
-                      sizes="(min-width: 768px) 460px, 260px"
+                      sizes="(min-width: 768px) 19vw, 260px"
                       preload
                       className="size-full object-cover mix-blend-multiply contrast-110 grayscale"
                     />

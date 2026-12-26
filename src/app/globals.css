@@ -38,7 +38,12 @@
   --bar: 4rem;
 }
 
+/*
+ * Everything is sized in rem, so past laptop size the whole design grows with
+ * the screen instead of shrinking into it. 16px below about 1780px wide.
+ */
 html {
+  font-size: max(100%, min(0.9vw, 1.6vh));
   background: var(--color-mist);
   scroll-padding-top: var(--bar);
 }
@@ -98,8 +103,8 @@ body {
 }
 
 :root {
-  --hole: 4px;
-  --pitch: 13px;
+  --hole: 0.25rem;
+  --pitch: 0.8125rem;
 }
 
 /*
@@ -123,8 +128,8 @@ body {
 }
 
 .perf-lg {
-  --hole: clamp(5px, 0.62vw, 10px);
-  --pitch: clamp(16px, 1.9vw, 30px);
+  --hole: clamp(5px, 0.62vw, 0.625rem);
+  --pitch: clamp(16px, 1.9vw, 1.875rem);
 }
 
 /*
@@ -149,7 +154,7 @@ body {
 .ticket-paper {
   background-image: url("/paper.webp"), var(--light, none);
   background-size:
-    256px,
+    16rem,
     100% 100%;
 }
 
@@ -166,7 +171,7 @@ body {
     ),
     linear-gradient(180deg, transparent 62%, rgb(70 8 0 / 0.17));
   background-size:
-    256px,
+    16rem,
     100% 100%,
     100% 100%;
   box-shadow:
@@ -364,10 +369,10 @@ body {
 .ticket-holes {
   mask: radial-gradient(
       circle at 0 50%,
-      transparent 3px,
-      #000 calc(3px + 0.4px)
+      transparent 0.1875rem,
+      #000 calc(0.1875rem + 0.4px)
     )
-    0 0 / 100% 12px;
+    0 0 / 100% 0.75rem;
 }
 
 /*

@@ -8,6 +8,7 @@ import { expect, test } from "@playwright/test";
  * network access; bookings are intercepted, so none is ever made.
  */
 for (const vp of [
+  { width: 3840, height: 2160 },
   { width: 1440, height: 900 },
   { width: 820, height: 1180 },
   { width: 390, height: 844 },
@@ -55,7 +56,7 @@ for (const vp of [
     expect(seam).toBe(small ? "below" : "beside");
     await page.getByRole("button", { name: /tear here/i }).click();
     const days = page.locator("[aria-pressed=false]:enabled");
-    await expect(days.first()).toBeVisible();
+    await expect(page.locator("[data-step=days] h3")).toBeVisible();
     await expect(page.locator("[data-sheet]")).toHaveCount(0);
 
     // Card at the top of the screen: from here no step should scroll either.
@@ -76,17 +77,21 @@ for (const vp of [
     };
 
     await still("the tear");
+    // This month may be down to its last open day; the next one never is.
+    const next = page.getByRole("button", { name: "Next month" });
+    await next.click();
+    await still("next month");
+    await page.getByRole("button", { name: "Previous month" }).click();
+    await still("previous month");
+    await next.click();
     await days.first().click();
     await expect(slots.first()).toBeVisible();
     await still("another day");
     if (small) {
       await page.getByRole("button", { name: "Change day" }).click();
       await still("back to the days");
+      await days.first().click();
     }
-    await page.getByRole("button", { name: "Next month" }).click();
-    await still("next month");
-    await page.getByRole("button", { name: "Previous month" }).click();
-    if (small) await days.first().click();
 
     await slots.last().click();
     const name = page.getByLabel("Name");

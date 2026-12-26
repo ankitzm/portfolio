@@ -18,7 +18,12 @@ const LEFT = { fired: 0.1, yanked: 0.76 };
 const RIGHT = { fired: 0.24, yanked: 0.96 };
 const END_S = RIGHT.yanked + YANK_S;
 
-/** Room around the ticket for the webs to be drawn in, in px. */
+/*
+ * Lengths here are px on a laptop. The page is sized in rem and grows with
+ * the screen, so they are scaled by `unit` on their way to it.
+ */
+
+/** Room around the ticket for the webs to be drawn in. */
 const MARGIN = 260;
 const PERSPECTIVE = 1300;
 
@@ -141,7 +146,7 @@ function Slice({ i }: { i: number }) {
   );
 }
 
-/** Measured once per tear: everything the webs need to aim. */
+/** Measured once per tear, in units: everything the webs need to aim. */
 type Field = {
   ctx: CanvasRenderingContext2D;
   width: number;
@@ -173,6 +178,7 @@ export function Ticket({
   const reduced = useReducedMotion();
   const clock = useRef<{ stop: () => void }>(undefined);
   const torn = useRef(false);
+  const unit = useRef(1);
   const ripped = useRef(0);
   const canvas = useRef<HTMLCanvasElement>(null);
   const field = useRef<Field>(undefined);
@@ -184,6 +190,7 @@ export function Ticket({
     const el = root.current;
     if (!el) return;
     ripped.current = s;
+    const u = unit.current;
     const stub = el.querySelector<HTMLElement>("[data-stub]")!;
     const sheet = el.querySelector<HTMLElement>("[data-sheet]")!;
     const shadow = el.querySelector<HTMLElement>("[data-shadow]")!;
@@ -231,14 +238,16 @@ export function Ticket({
 
     // The sheet is held down by the other hand, and strains.
     const strain = Math.sin(s * 31) * 0.12 * s * (1 - s) * 4;
-    const sheetMove = `perspective(${PERSPECTIVE}px) translate3d(${sheetX - 6 * loose + l.knock - 12 * l.lean - (left + page.w + 260) * l.gone}px, ${sheetY + 5 * loose - 10 * l.lean - 70 * l.gone}px, ${40 * l.lean}px) rotateY(${-7 * l.lean - 38 * l.gone}deg) rotateZ(${-0.5 * s + strain - 0.8 * loose + 1.5 * l.lean + 13 * l.gone + l.knock * 0.06}deg)`;
-    sheet.style.transform = sheetMove;
+    const sheetMove = (k: number) =>
+      `perspective(${PERSPECTIVE * k}px) translate3d(${(sheetX - 6 * loose + l.knock - 12 * l.lean - (left + page.w + 260) * l.gone) * k}px, ${(sheetY + 5 * loose - 10 * l.lean - 70 * l.gone) * k}px, ${40 * l.lean * k}px) rotateY(${-7 * l.lean - 38 * l.gone}deg) rotateZ(${-0.5 * s + strain - 0.8 * loose + 1.5 * l.lean + 13 * l.gone + l.knock * 0.06}deg)`;
+    sheet.style.transform = sheetMove(u);
 
     const away = width - left - tab.x + 260;
-    const stubMove = `translate3d(${stubX + 10 * loose - r.knock + 14 * r.lean + away * r.gone}px, ${stubY + 16 * loose - 14 * r.lean - 90 * r.gone}px, ${60 * r.lean}px) rotateY(${12 * r.lean + 42 * r.gone}deg) rotateZ(${1.2 * s + 5 * loose - 7 * r.lean - 20 * r.gone - r.knock * 0.15}deg)`;
-    stub.style.transform = stubMove;
+    const stubMove = (k: number) =>
+      `translate3d(${(stubX + 10 * loose - r.knock + 14 * r.lean + away * r.gone) * k}px, ${(stubY + 16 * loose - 14 * r.lean - 90 * r.gone) * k}px, ${60 * r.lean * k}px) rotateY(${12 * r.lean + 42 * r.gone}deg) rotateZ(${1.2 * s + 5 * loose - 7 * r.lean - 20 * r.gone - r.knock * 0.15}deg)`;
+    stub.style.transform = stubMove(u);
     shadow.style.opacity = `${0.25 + 0.75 * smooth(s * 1.4) * (1 - 0.6 * loose)}`;
-    shadow.style.transform = `translate(${shadeX + 6 * loose + away * r.gone}px, ${shadeY + 14 * loose}px) scale${below ? "X" : "Y"}(${1 - 0.35 * s * Math.max(0, spring)})`;
+    shadow.style.transform = `translate(${(shadeX + 6 * loose + away * r.gone) * u}px, ${(shadeY + 14 * loose) * u}px) scale${below ? "X" : "Y"}(${1 - 0.35 * s * Math.max(0, spring)})`;
 
     if (!t || !field.current) return;
     const { ctx, height, ink, silk } = field.current;
@@ -246,7 +255,7 @@ export function Ticket({
 
     // Paper to canvas, through the very transforms just set, so the silk
     // stays stuck however the paper turns.
-    const sheetIs = new DOMMatrix(sheetMove);
+    const sheetIs = new DOMMatrix(sheetMove(1));
     const onSheet = (x: number, y: number): Point => {
       const p = sheetIs.transformPoint({
         x: x - page.w / 2,
@@ -257,7 +266,7 @@ export function Ticket({
         y: MARGIN + page.h / 2 + p.y / p.w,
       };
     };
-    const stubIs = new DOMMatrix(stubMove);
+    const stubIs = new DOMMatrix(stubMove(1));
     const onStub = (x: number, y: number): Point => {
       const p = stubIs.transformPoint({ x: x - tab.w / 2, y: y - tab.h / 2 });
       // The stub's parent holds the perspective, centred at 50% 50%.
@@ -300,32 +309,43 @@ export function Ticket({
     );
   };
 
+  const scale = () => {
+    const root = getComputedStyle(document.documentElement);
+    unit.current = parseFloat(root.fontSize) / 16;
+  };
+
   /** Size the canvas to the window's width and note where things lie. */
   const measure = () => {
     const el = root.current;
     const ctx = canvas.current?.getContext("2d");
     if (!el || !ctx) return;
+    const u = unit.current;
     const box = el.getBoundingClientRect();
     const [sheet, stub] = ["sheet", "stub"].map((name) => {
       const half = el.querySelector<HTMLElement>(`[data-${name}]`)!;
-      return { w: half.offsetWidth, h: half.offsetHeight };
+      return { w: half.offsetWidth / u, h: half.offsetHeight / u };
     });
-    const width = document.documentElement.clientWidth;
-    const height = box.height + MARGIN * 2;
-    const density = Math.min(2, devicePixelRatio);
+    const width = document.documentElement.clientWidth / u;
+    const height = box.height / u + MARGIN * 2;
+    // Sharp, but never more than 16 million pixels to redraw each frame.
+    const density = Math.min(
+      2,
+      devicePixelRatio,
+      Math.sqrt(16e6 / (width * height * u * u)),
+    );
     const { canvas: surface } = ctx;
-    surface.width = width * density;
-    surface.height = height * density;
-    surface.style.cssText = `left:${-box.left}px;top:${-MARGIN}px;width:${width}px;height:${height}px`;
-    ctx.scale(density, density);
+    surface.width = width * u * density;
+    surface.height = height * u * density;
+    surface.style.cssText = `left:${-box.left}px;top:${-MARGIN * u}px;width:${width * u}px;height:${height * u}px`;
+    ctx.scale(density * u, density * u);
     const colours = getComputedStyle(document.documentElement);
     field.current = {
       ctx,
       width,
       height,
-      left: box.left,
+      left: box.left / u,
       sheet,
-      stub: { ...stub, x: box.width - stub.w, y: box.height - stub.h },
+      stub: { ...stub, x: box.width / u - stub.w, y: box.height / u - stub.h },
       ink: colours.getPropertyValue("--color-ink"),
       silk: colours.getPropertyValue("--color-paper"),
     };
@@ -334,6 +354,7 @@ export function Ticket({
   // A mouse over the ticket lifts the corner; leaving lets it fall back.
   const peek = (to: number) => {
     if (torn.current || reduced) return;
+    scale();
     clock.current?.stop();
     clock.current = animate(ripped.current, to, {
       duration: 0.45,
@@ -351,6 +372,7 @@ export function Ticket({
       onGone();
       return;
     }
+    scale();
     measure();
     const from = ripped.current;
     let shown = false;
@@ -428,7 +450,7 @@ export function Ticket({
       </div>
 
       <div
-        style={{ perspective: PERSPECTIVE }}
+        style={{ perspective: `${PERSPECTIVE / 16}rem` }}
         className="relative h-(--stub) shrink-0 lg:h-auto lg:w-(--stub)"
       >
         <div

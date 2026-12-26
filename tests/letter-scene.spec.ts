@@ -11,6 +11,8 @@ for (const vp of [
   { width: 820, height: 1180 },
   { width: 844, height: 390 },
   { width: 1440, height: 900 },
+  { width: 2560, height: 1440 },
+  { width: 3840, height: 2160 },
 ]) {
   test(`letter leaves its envelope at ${vp.width}x${vp.height}`, async ({
     page,
@@ -62,6 +64,8 @@ for (const vp of [
         spill,
         early,
         bottom: box.bottom,
+        share: Math.max(box.width / innerWidth, box.height / innerHeight),
+        bodyText: parseFloat(getComputedStyle(document.body).fontSize),
         flaps: [...document.querySelectorAll(".scene-back > .origin-top")].map(
           (el) => el.getBoundingClientRect().top,
         ),
@@ -79,6 +83,10 @@ for (const vp of [
     expect(seen.spill, "letter wider than its envelope").toBeLessThanOrEqual(0);
     expect(seen.early, "unfolds inside its envelope").toBe(false);
     expect(seen.bottom).toBeLessThanOrEqual(vp.height);
+    if (vp.width >= 1024) expect(seen.share).toBeLessThanOrEqual(0.901);
+    // Body text keeps its size relative to the screen on 2K and 4K.
+    if (vp.width >= 2560)
+      expect(seen.bodyText / vp.width).toBeGreaterThan(0.0085);
     expect(seen.flaps).toHaveLength(1);
     expect(seen.flaps[0], "flap left on screen").toBeGreaterThanOrEqual(
       vp.height,

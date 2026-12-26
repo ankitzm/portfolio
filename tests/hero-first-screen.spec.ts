@@ -16,6 +16,8 @@ const DESKTOP = [
   { width: 1536, height: 864 },
   { width: 1920, height: 1080 },
   { width: 2560, height: 1440 },
+  { width: 3440, height: 1440 },
+  { width: 3840, height: 2160 },
 ];
 
 for (const vp of DESKTOP) {

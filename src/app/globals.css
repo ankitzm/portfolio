@@ -94,14 +94,17 @@ body {
   }
 }
 
+:root {
+  --hole: 4px;
+  --pitch: 13px;
+}
+
 /*
  * Real perforations: half-holes centred on the paper's edge, a whole number
  * per side, so corners are always full teeth. A mask clips its own element's
  * shadow and focus ring, so put those on a parent.
  */
 .perf {
-  --hole: 4px;
-  --pitch: 13px;
   --dot: #000 calc(var(--hole) - 0.4px), transparent var(--hole);
   mask:
     linear-gradient(#000 0 0),
@@ -119,6 +122,14 @@ body {
 .perf-lg {
   --hole: clamp(5px, 0.62vw, 10px);
   --pitch: clamp(16px, 1.9vw, 30px);
+}
+
+/*
+ * Behind a stamp that slides over another: the row of holes on its leading
+ * edge is left open to whatever it is crossing, the sides show the ground.
+ */
+.perf-over {
+  background: linear-gradient(transparent var(--hole), var(--color-mist) 0);
 }
 
 .stamp-shadow {

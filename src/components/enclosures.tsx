@@ -18,9 +18,9 @@ export function Enclosures({ projects }: { projects: Project[] }) {
             key={project.name}
             // The margin is dwell: a stamp holds the screen for a while
             // before the next one starts to cover it.
-            className="bg-mist top-(--bar) h-[calc(100svh-var(--bar))] min-h-120 not-last:mb-[30svh] [@media(min-height:34rem)]:sticky"
+            className="perf-lg perf-over top-(--bar) h-[calc(100svh-var(--bar))] min-h-120 not-last:mb-[30svh] [@media(min-height:34rem)]:sticky"
           >
-            <article className="perf perf-lg bg-paper h-full p-4 md:p-[clamp(1.25rem,2vw,2.25rem)]">
+            <article className="perf bg-paper h-full p-4 md:p-[clamp(1.25rem,2vw,2.25rem)]">
               <div
                 className={`${tone} grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-x-6 p-5 md:p-[clamp(1.5rem,3vw,3.5rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[1fr_auto]`}
               >

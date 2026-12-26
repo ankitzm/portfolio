@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Booking is the site's one conversion path: tearing the pass must always
- * uncover a live Cal.com scheduler. Guards the CSP in next.config.ts (run
+ * Booking is the site's one conversion path: tearing the ticket must uncover
+ * live times, and picking one must reach Cal.com's details form. Guards the CSP in next.config.ts (run
  * against `next start` to get prod headers), the lazy mount and the tear.
  * Needs network access to cal.com.
  */
@@ -30,9 +30,11 @@ for (const vp of [
     await page.locator("#booking").scrollIntoViewIfNeeded();
     await page.getByRole("button", { name: /tear here/i }).click();
 
-    // A day grid only renders once Cal's app booted and fetched availability.
+    await page.locator("[data-slot]").first().click({ timeout: 20_000 });
+
+    // The form only renders once Cal's app booted with the chosen slot.
     const cal = page.frameLocator('iframe[src*="cal.com"]');
-    await expect(cal.locator('[data-testid="day"]').first()).toBeVisible({
+    await expect(cal.locator('[name="name"]')).toBeVisible({
       timeout: 30_000,
     });
     expect(violations, "CSP blocked something on the booking path").toEqual([]);

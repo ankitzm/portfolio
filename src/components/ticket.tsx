@@ -1,0 +1,441 @@
+"use client";
+
+import { animate, motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, type CSSProperties } from "react";
+
+import { Barcode } from "@/components/barcode";
+import { tornLeft, tornRight } from "@/lib/paper";
+import { drawShot, type Point } from "@/lib/web";
+
+/** The stub is a chain of this many bands, each hinged on the one below. */
+const BANDS = 18;
+const TEAR_S = 1.05;
+
+/** The webs, in seconds after the stub comes free. One a beat behind. */
+const FLIGHT_S = 0.17;
+const YANK_S = 0.62;
+const LEFT = { fired: 0.1, yanked: 0.76 };
+const RIGHT = { fired: 0.24, yanked: 0.96 };
+const END_S = RIGHT.yanked + YANK_S;
+
+/** Room around the ticket for the webs to be drawn in, in px. */
+const MARGIN = 260;
+const PERSPECTIVE = 1300;
+
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+/** What one web does to the half it hits, `t` seconds after the tear. */
+function pull(t: number, { fired, yanked }: typeof LEFT) {
+  const landed = t - fired - FLIGHT_S;
+  const e = clamp((t - yanked) / YANK_S);
+  return {
+    reach: clamp((t - fired) / FLIGHT_S),
+    // Overshoots, then settles: silk is elastic.
+    splat: landed > 0 ? 1 - Math.exp(-16 * landed) * Math.cos(24 * landed) : 0,
+    slack: landed > 0 ? Math.exp(-13 * landed) : 1,
+    // Knocked back by the hit, then drawn toward the web as it tightens.
+    knock: landed > 0 ? 13 * Math.exp(-9 * landed) * Math.sin(20 * landed) : 0,
+    lean: smooth((t - yanked + 0.2) / 0.2),
+    gone: 0.12 * e + 0.88 * e ** 3,
+  };
+}
+
+const smooth = (n: number) => clamp(n) ** 2 * (3 - 2 * clamp(n));
+
+/** The rip: starts slowly, catches on the fibres, then runs. */
+const rip = (t: number) =>
+  clamp(smooth(t) + 0.022 * Math.sin(t * 27) * (1 - t) * smooth(t * 4));
+
+const bands = Array.from({ length: BANDS }, (_, i) => ({
+  middle: (i + 0.5) / BANDS,
+  fibres: tornLeft(i / BANDS, (i + 1) / BANDS, 0),
+  print: tornLeft(i / BANDS, (i + 1) / BANDS, 5),
+}));
+
+const details = [
+  ["Length", "15 min"],
+  ["Where", "Video call"],
+  ["Fare", "Free"],
+] as const;
+
+function StubPrint() {
+  return (
+    <div className="ticket-print ticket-paper text-paper flex h-(--height) flex-col items-center justify-between rounded-r-lg py-7 lg:items-stretch lg:p-9">
+      <Barcode
+        value="LETS-TALK"
+        className="h-14 w-36 origin-center translate-y-12 rotate-90 lg:h-36 lg:w-full lg:translate-y-0 lg:rotate-0"
+      />
+      <p className="text-lg leading-tight font-semibold text-balance whitespace-nowrap max-lg:rotate-180 max-lg:[writing-mode:vertical-rl] lg:text-3xl lg:tracking-tight lg:whitespace-normal">
+        Tear here to book
+      </p>
+    </div>
+  );
+}
+
+/** Band `i` counted from the top. Its child is the band above, so bending
+ *  one hinge carries everything over it: that is what makes the curl. */
+function Band({ i }: { i: number }) {
+  const { fibres, print } = bands[i];
+  const corner =
+    i === 0 ? "rounded-tr-lg" : i === BANDS - 1 ? "rounded-br-lg" : "";
+  return (
+    <div
+      data-band
+      className="absolute inset-x-0 bottom-full h-(--band) origin-bottom transform-3d first:bottom-0"
+    >
+      {/* Whole: sits flat, edge still punched. Ripped: printed face, with the
+          bare fibres it tore away from showing past it. */}
+      <div
+        data-face
+        className="absolute inset-x-0 top-0 h-[calc(100%+2px)] backface-hidden"
+      >
+        <div
+          data-whole
+          className="ticket-holes absolute inset-0 overflow-hidden"
+        >
+          <Slice i={i} />
+        </div>
+        <div data-ripped className="invisible absolute inset-0">
+          <div
+            className={`bg-paper absolute inset-0 ${corner}`}
+            style={{ clipPath: fibres }}
+          />
+          <div
+            className="absolute inset-0 overflow-hidden"
+            style={{ clipPath: print }}
+          >
+            <Slice i={i} />
+          </div>
+        </div>
+        <div
+          data-shade
+          className={`bg-ink absolute inset-0 opacity-0 ${corner}`}
+          style={{ clipPath: fibres }}
+        />
+      </div>
+      <div
+        data-face
+        className="absolute inset-x-0 top-0 h-[calc(100%+2px)] rotate-y-180 backface-hidden"
+      >
+        {/* Mirrored twice, so the torn side stays the torn side. */}
+        <div
+          className="absolute inset-0 -scale-x-100 bg-[color-mix(in_oklab,var(--color-paper),var(--color-ink)_12%)]"
+          style={{ clipPath: fibres }}
+        />
+      </div>
+      {i > 0 && <Band i={i - 1} />}
+    </div>
+  );
+}
+
+function Slice({ i }: { i: number }) {
+  return (
+    <div
+      className="absolute inset-x-0"
+      style={{ top: `calc(var(--band) * ${-i})` }}
+    >
+      <StubPrint />
+    </div>
+  );
+}
+
+/** Measured once per tear: everything the webs need to aim. */
+type Field = {
+  ctx: CanvasRenderingContext2D;
+  width: number;
+  left: number;
+  sheet: { w: number; h: number };
+  stub: { x: number; w: number };
+  ink: string;
+  silk: string;
+};
+
+/**
+ * A call as a paper ticket. Pressing it rips the stub off, top to bottom,
+ * the freed part curling toward you while the rest still holds. Then a web
+ * shoots in from each edge of the screen, sticks, tightens, and yanks its
+ * half away. One clock drives it all; frames are written straight to the DOM.
+ */
+export function Ticket({
+  onTorn,
+  onGone,
+}: {
+  /** The first half is on its way: what's under the ticket may show. */
+  onTorn: () => void;
+  /** Both halves have left. */
+  onGone: () => void;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const clock = useRef<{ stop: () => void }>(undefined);
+  const torn = useRef(false);
+  const ripped = useRef(0);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const field = useRef<Field>(undefined);
+
+  useEffect(() => () => clock.current?.stop(), []);
+
+  /** Draw one frame: `s` of the seam is open, `t` seconds since it let go. */
+  const draw = (s: number, t: number) => {
+    const el = root.current;
+    if (!el) return;
+    ripped.current = s;
+    const stub = el.querySelector<HTMLElement>("[data-stub]")!;
+    const sheet = el.querySelector<HTMLElement>("[data-sheet]")!;
+    const shadow = el.querySelector<HTMLElement>("[data-shadow]")!;
+    // Bottom band first: document order runs up the chain.
+    const chain = el.querySelectorAll<HTMLElement>("[data-band]");
+
+    // Let go, the paper springs back to flat.
+    const spring = Math.exp(-6 * t) * Math.cos(15 * t);
+    let bend = 0;
+    chain.forEach((band, k) => {
+      const { middle } = bands[BANDS - 1 - k];
+      const free = smooth((s - middle) / 0.3 + 0.12);
+      const hinge = 6.4 * free * spring;
+      bend += hinge;
+      band.style.transform = `rotateX(${-hinge}deg) rotateZ(${0.5 * free * spring}deg)`;
+      const open = s > middle;
+      const [whole, bare, shade] = ["whole", "ripped", "shade"].map((name) =>
+        band.querySelector<HTMLElement>(`[data-${name}]`)!,
+      );
+      whole.style.visibility = open ? "hidden" : "visible";
+      bare.style.visibility = open ? "visible" : "hidden";
+      shade.style.opacity = `${0.62 * (1 - Math.cos((Math.min(bend, 90) * Math.PI) / 180))}`;
+    });
+
+    const {
+      width,
+      left,
+      sheet: page,
+      stub: tab,
+    } = field.current ?? {
+      width: 0,
+      left: 0,
+      sheet: { w: 0, h: 0 },
+      stub: { x: 0, w: 0 },
+    };
+    const l = pull(t, LEFT);
+    const r = pull(t, RIGHT);
+    const loose = smooth(t / 0.3);
+
+    // The sheet is held down by the other hand, and strains.
+    const strain = Math.sin(s * 31) * 0.12 * s * (1 - s) * 4;
+    const sheetMove = `perspective(${PERSPECTIVE}px) translate3d(${-5 * s - 6 * loose + l.knock - 12 * l.lean - (left + page.w + 260) * l.gone}px, ${5 * loose - 10 * l.lean - 70 * l.gone}px, ${40 * l.lean}px) rotateY(${-7 * l.lean - 38 * l.gone}deg) rotateZ(${-0.5 * s + strain - 0.8 * loose + 1.5 * l.lean + 13 * l.gone + l.knock * 0.06}deg)`;
+    sheet.style.transform = sheetMove;
+
+    const away = width - left - tab.x + 260;
+    const stubMove = `translate3d(${9 * s + 10 * loose - r.knock + 14 * r.lean + away * r.gone}px, ${16 * loose - 14 * r.lean - 90 * r.gone}px, ${60 * r.lean}px) rotateY(${12 * r.lean + 42 * r.gone}deg) rotateZ(${1.2 * s + 5 * loose - 7 * r.lean - 20 * r.gone - r.knock * 0.15}deg)`;
+    stub.style.transform = stubMove;
+    shadow.style.opacity = `${0.25 + 0.75 * smooth(s * 1.4) * (1 - 0.6 * loose)}`;
+    shadow.style.transform = `translate(${26 * s + 6 * loose + away * r.gone}px, ${18 * s + 14 * loose}px) scaleY(${1 - 0.35 * s * Math.max(0, spring)})`;
+
+    if (!t || !field.current) return;
+    const { ctx, ink, silk } = field.current;
+    ctx.clearRect(0, 0, width, page.h + MARGIN * 2);
+
+    // Paper to canvas, through the very transforms just set, so the silk
+    // stays stuck however the paper turns.
+    const sheetIs = new DOMMatrix(sheetMove);
+    const onSheet = (x: number, y: number): Point => {
+      const p = sheetIs.transformPoint({
+        x: x - page.w / 2,
+        y: y - page.h / 2,
+      });
+      return {
+        x: left + page.w / 2 + p.x / p.w,
+        y: MARGIN + page.h / 2 + p.y / p.w,
+      };
+    };
+    const stubIs = new DOMMatrix(stubMove);
+    const onStub = (x: number, y: number): Point => {
+      const p = stubIs.transformPoint({ x: x - tab.w / 2, y: y - page.h / 2 });
+      // The stub's parent holds the perspective, centred at 30% 50%.
+      const near = PERSPECTIVE / (PERSPECTIVE - p.z);
+      const eye = tab.w * 0.3;
+      return {
+        x: left + tab.x + eye + (p.x + tab.w / 2 - eye) * near,
+        y: MARGIN + page.h / 2 + p.y * near,
+      };
+    };
+    const radius = Math.min(150, page.w * 0.34);
+    drawShot(
+      ctx,
+      {
+        ...l,
+        from: { x: -30 - 900 * l.gone, y: MARGIN - 120 },
+        // Blank paper: beside the headline, or under it on a phone.
+        hit:
+          page.w > 500
+            ? { x: page.w * 0.78, y: page.h * 0.36 }
+            : { x: page.w * 0.5, y: page.h * 0.64 },
+        place: onSheet,
+        radius,
+        time: t,
+      },
+      ink,
+      silk,
+    );
+    drawShot(
+      ctx,
+      {
+        ...r,
+        from: { x: width + 30 + 900 * r.gone, y: MARGIN - 60 },
+        hit: { x: tab.w * 0.52, y: page.h * 0.46 },
+        place: onStub,
+        radius: Math.min(radius, tab.w * 0.62),
+        time: t + 1,
+      },
+      ink,
+      silk,
+    );
+  };
+
+  /** Size the canvas to the window's width and note where things lie. */
+  const measure = () => {
+    const el = root.current;
+    const ctx = canvas.current?.getContext("2d");
+    if (!el || !ctx) return;
+    const box = el.getBoundingClientRect();
+    const stubWidth = el.querySelector<HTMLElement>("[data-stub]")!.offsetWidth;
+    const width = document.documentElement.clientWidth;
+    const height = box.height + MARGIN * 2;
+    const density = Math.min(2, devicePixelRatio);
+    const { canvas: surface } = ctx;
+    surface.width = width * density;
+    surface.height = height * density;
+    surface.style.cssText = `left:${-box.left}px;top:${-MARGIN}px;width:${width}px;height:${height}px`;
+    ctx.scale(density, density);
+    const colours = getComputedStyle(document.documentElement);
+    field.current = {
+      ctx,
+      width,
+      left: box.left,
+      sheet: { w: box.width - stubWidth, h: box.height },
+      stub: { x: box.width - stubWidth, w: stubWidth },
+      ink: colours.getPropertyValue("--color-ink"),
+      silk: colours.getPropertyValue("--color-paper"),
+    };
+  };
+
+  // A mouse over the ticket lifts the corner; leaving lets it fall back.
+  const peek = (to: number) => {
+    if (torn.current || reduced) return;
+    clock.current?.stop();
+    clock.current = animate(ripped.current, to, {
+      duration: 0.45,
+      ease: "easeOut",
+      onUpdate: (s) => draw(s, 0),
+    });
+  };
+
+  const tear = () => {
+    if (torn.current) return;
+    torn.current = true;
+    clock.current?.stop();
+    if (reduced) {
+      onTorn();
+      onGone();
+      return;
+    }
+    measure();
+    const from = ripped.current;
+    let shown = false;
+    clock.current = animate(0, TEAR_S + END_S, {
+      duration: TEAR_S + END_S,
+      ease: "linear",
+      onUpdate: (now) => {
+        const t = Math.max(0, now - TEAR_S);
+        if (t > LEFT.yanked && !shown) {
+          shown = true;
+          onTorn();
+        }
+        draw(Math.max(from, rip(now / TEAR_S)), t);
+      },
+      onComplete: onGone,
+    });
+  };
+
+  return (
+    <motion.div
+      ref={root}
+      onClick={tear}
+      onPointerEnter={(e) => e.pointerType === "mouse" && peek(0.16)}
+      onPointerLeave={() => peek(0)}
+      style={{ "--bands": BANDS } as CSSProperties}
+      className="ticket absolute inset-x-0 top-0 z-10 flex h-(--height) cursor-pointer"
+    >
+      <div data-sheet className="stamp-shadow min-w-0 flex-1">
+        <div
+          className="ticket-paper -mr-2 flex h-full flex-col rounded-l-lg p-5 pr-8 lg:p-12 lg:pr-16"
+          style={{ clipPath: tornRight }}
+        >
+          <p className="text-ink-soft font-medium lg:text-lg">
+            Discovery call, first class
+          </p>
+          <p className="title mt-4 text-[clamp(2rem,10.5vw,3rem)] lg:text-7xl">
+            Let&apos;s build something great
+          </p>
+          <div className="flex flex-1 items-center gap-3 font-semibold lg:gap-5 lg:text-xl">
+            Ankit
+            <span className="border-ink/50 relative h-0 flex-1 border-t-2 border-dotted">
+              <motion.span
+                initial={{ x: "-44%" }}
+                whileInView={{ x: "0%" }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: 1.8, ease: [0.3, 0, 0.1, 1] }}
+                className="absolute inset-x-0 -top-3.5"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="bg-paper mx-auto box-content size-6 px-2"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M22 2 2 9.6l6.4 2.7L18 6l-7.3 8.1.3 6.4 3.3-4.3 4.4 2.3z" />
+                </svg>
+              </motion.span>
+            </span>
+            You
+          </div>
+          <dl className="border-ink/50 grid gap-x-4 gap-y-2 border-t-2 border-dotted pt-5 lg:grid-cols-3">
+            {details.map(([label, value]) => (
+              <div key={label} className="flex justify-between lg:block">
+                <dt className="text-ink-soft text-sm lg:text-base">{label}</dt>
+                <dd className="font-semibold lg:text-xl">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+
+      <div
+        style={{ perspective: PERSPECTIVE }}
+        className="relative w-(--stub) shrink-0 perspective-origin-[30%_50%]"
+      >
+        <div
+          data-shadow
+          className="bg-ink/35 absolute inset-1 opacity-25 blur-xl"
+        />
+        <div
+          aria-hidden="true"
+          data-stub
+          className="absolute inset-0 transform-3d"
+        >
+          <Band i={BANDS - 1} />
+        </div>
+        {/* No onClick: clicks and Enter bubble to the ticket's handler. */}
+        <button
+          type="button"
+          className="absolute inset-0 cursor-pointer rounded-r-lg"
+        >
+          <span className="sr-only">Tear here to book</span>
+        </button>
+      </div>
+      <canvas
+        ref={canvas}
+        aria-hidden="true"
+        className="pointer-events-none absolute z-10 max-w-none"
+      />
+    </motion.div>
+  );
+}

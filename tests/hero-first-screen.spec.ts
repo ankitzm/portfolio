@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * The desktop hero is a fixed-height postcard: headline, portrait stamp and
- * the "Open for work" CTA must all land inside the first screen. Nothing in
+ * The desktop hero is a fixed-height envelope: headline, portrait stamp and
+ * the "Book a call" CTA must all land inside the first screen. Nothing in
  * the type scale is height-aware by default, so a viewport shorter than the
  * card silently pushes the CTA and tagline below the fold. These viewports
  * cover the common laptop heights plus the ultrawide, where the card stops
@@ -24,16 +24,18 @@ for (const vp of DESKTOP) {
   }) => {
     await page.setViewportSize(vp);
     await page.goto("/");
-    // Entry animations (CTA slam ends ~1.75s) scale and translate; wait for
-    // every finite one to finish before measuring.
-    await page.evaluate(() =>
-      Promise.all(
-        document
-          .getAnimations()
-          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-          .map((a) => a.finished),
-      ),
-    );
+    // The stamp lands on a JS spring, invisible to getAnimations(): wait
+    // until its box holds still.
+    await page.waitForFunction(() => {
+      const w = window as unknown as { last?: string; still?: number };
+      const r = document
+        .querySelector("[data-hero-stamp]")!
+        .getBoundingClientRect();
+      const now = `${r.top} ${r.width}`;
+      w.still = now === w.last ? (w.still ?? 0) + 1 : 0;
+      w.last = now;
+      return performance.now() > 600 && w.still > 15;
+    });
 
     const m = await page.evaluate(() => {
       const box = (el: Element | null | undefined) => {
@@ -42,37 +44,18 @@ for (const vp of DESKTOP) {
         return { top: r.top, bottom: r.bottom };
       };
       const cta = [...document.querySelectorAll("a")].find(
-        (a) => a.textContent?.trim().toLowerCase() === "open for work",
+        (a) => a.textContent?.trim().toLowerCase() === "book a call",
       );
       return {
         vh: window.innerHeight,
         header: box(document.querySelector("header")),
-        card: box(document.querySelector(".perf-edge")),
-        stamp: box(document.querySelector(".stamp-scallop")),
+        card: box(document.querySelector("[data-hero-card]")),
+        stamp: box(document.querySelector("[data-hero-stamp]")),
         headline: box(document.querySelector("h1")),
-        tagline: box(
-          [...document.querySelectorAll("p")].find((p) =>
-            p.textContent?.includes("years of web3"),
-          ),
-        ),
+        tagline: box(document.querySelector("[data-hero-tagline]")),
         cta: box(cta),
       };
     });
-
-    // Nothing from the next section may show at the bottom of the first
-    // screen: the olive ground itself AND the TornEdge rip, which overhangs
-    // 30px above its section. The hero has to out-reach both.
-    const next = await page.evaluate(() => {
-      const sec = document.querySelector("#projects");
-      const rip = sec?.querySelector(".torn-edge");
-      const g = (el?: Element | null) =>
-        el ? el.getBoundingClientRect().top : Number.POSITIVE_INFINITY;
-      return Math.min(g(sec ?? null), g(rip));
-    });
-    expect(
-      next,
-      "next section's ground or torn rip is visible in the first screen",
-    ).toBeGreaterThanOrEqual(m.vh);
 
     expect(m.card, "hero card missing").not.toBeNull();
     expect(m.stamp, "portrait stamp missing").not.toBeNull();
@@ -84,9 +67,10 @@ for (const vp of DESKTOP) {
     expect(m.tagline!.bottom).toBeLessThanOrEqual(m.vh);
     expect(m.cta!.bottom).toBeLessThanOrEqual(m.vh);
 
-    // Headline top clears the sticky header (header is sticky at --frame).
+    // Headline top clears the sticky header .
     expect(m.headline!.top).toBeGreaterThanOrEqual(m.header!.bottom);
-    // Stamp overhangs the card's top edge but must not slide under the header.
+    // The stamp must not slide under the header, nor sit on the headline.
     expect(m.stamp!.top).toBeGreaterThanOrEqual(m.header!.bottom);
+    expect(m.stamp!.bottom).toBeLessThanOrEqual(m.headline!.top + 4);
   });
 }

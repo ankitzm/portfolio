@@ -1,11 +1,9 @@
 import Link from "next/link";
 
+import { AddressList } from "@/components/addresses";
 import { BookingLazy } from "@/components/booking-lazy";
-import { Passport } from "@/components/passport";
+import { Enclosures } from "@/components/enclosures";
 import { Hero } from "@/components/hero";
-import { PassGrid } from "@/components/boarding-pass";
-import { SectionHead } from "@/components/section-head";
-import { TornEdge } from "@/components/torn-edge";
 import { getExperience, getProjects } from "@/lib/data";
 
 export default async function Home() {
@@ -15,78 +13,54 @@ export default async function Home() {
   ]);
 
   return (
-    <main data-ground="paper">
-      <Hero />
+    <main>
+      <Hero projectCount={projects.length} />
 
-      <section
-        id="projects"
-        data-ground="sky"
-        className="bg-ground-sky text-ground-sky relative"
-      >
-        <TornEdge />
-        <div className="section-band text-ink mx-auto max-w-350 px-5 md:px-14">
-          <SectionHead
-            title="Recent shipments"
-            meta={`Parcels: 04 of ${String(projects.length).padStart(2, "0")}`}
-            className="mb-10"
-          />
-          <PassGrid projects={projects.slice(0, 4)} />
-          <div className="mt-12 flex justify-center">
-            <Link
-              href="/projects"
-              className="hover-lift border-ink bg-surface text-ink hover:text-accent inline-flex -rotate-1 items-center gap-3 border-2 px-6 py-3 font-mono text-xs font-bold tracking-widest uppercase transition-colors"
-            >
-              See all {projects.length} — the stamp sheet
-              <span aria-hidden="true" className="barcode h-4 w-10" />
-            </Link>
-          </div>
+      <section id="projects" aria-label="Latest projects">
+        <Enclosures projects={projects.slice(0, 4)} />
+        <div className="bg-mist gutter relative flex flex-wrap items-end justify-between gap-8 py-[clamp(5rem,11vw,11rem)]">
+          <h2 className="title max-w-[12ch] text-[clamp(3rem,9vw,10rem)]">
+            There are {projects.length - 4} more in the album
+          </h2>
+          <Link
+            href="/projects"
+            className="bg-ink text-paper hover:bg-vermilion rounded-full px-7 py-4 text-lg font-semibold transition-colors"
+          >
+            See all projects
+          </Link>
         </div>
       </section>
 
       <section
         id="experience"
-        data-ground="navy"
-        className="bg-ground-navy text-ground-navy relative"
+        className="bg-sky gutter relative py-[clamp(5rem,9vw,9rem)]"
       >
-        <TornEdge />
-        <div className="text-paper mx-auto max-w-350 px-5 pt-[clamp(4.5rem,9vw,8.5rem)] md:px-14">
-          <SectionHead
-            title="Transit log"
-            meta={
-              <Link
-                href="/experience"
-                className="tap hover:text-paper transition-colors"
-              >
-                Full passport →
-              </Link>
-            }
-          />
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-6 md:mb-20">
+          <h2 className="title text-[clamp(3rem,9vw,10rem)]">
+            Previous addresses
+          </h2>
+          <Link
+            href="/experience"
+            className="tap wipe text-lg font-semibold md:mb-3"
+          >
+            Read the full history
+          </Link>
         </div>
-        <div className="text-paper -mt-16 pb-10 md:-mt-24">
-          <Passport entries={experience.slice(0, 3)} home />
-        </div>
+        <AddressList entries={experience} />
       </section>
 
       <section
         id="booking"
-        data-ground="kraft"
-        className="bg-ground-kraft text-ground-kraft relative"
+        className="bg-blush gutter relative overflow-x-clip py-[clamp(5rem,9vw,9rem)]"
       >
-        <TornEdge />
-        <div className="section-band text-ink mx-auto max-w-350 px-5 md:px-14">
-          <div className="mb-10 text-center">
-            <p className="rubber-stamp mb-6 text-[11px]">Final destination</p>
-            <h2 className="font-display text-3xl font-bold tracking-tight uppercase font-stretch-75% md:text-5xl">
-              Let&apos;s work together
-            </h2>
-
-            <p className="text-ink-faded mx-auto mt-3 max-w-md text-sm leading-relaxed">
-              Open to freelance and full-time roles. Tear the stub, pick a
-              15-min slot, and tell me what you&apos;re building.
-            </p>
-          </div>
-          <BookingLazy />
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-x-10 gap-y-6 md:mb-20">
+          <h2 className="title text-[clamp(3rem,9vw,10rem)]">Write back</h2>
+          <p className="max-w-[34ch] text-lg leading-snug font-medium md:mb-3 md:text-xl">
+            Tear the stub, pick a 15-minute slot, and tell me what you&apos;re
+            building.
+          </p>
         </div>
+        <BookingLazy />
       </section>
     </main>
   );

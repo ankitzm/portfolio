@@ -3,38 +3,23 @@ import Link from "next/link";
 /** Return to sender: the envelope that never found its address. */
 export default function NotFound() {
   return (
-    <main
-      data-ground="paper"
-      className="mx-auto grid min-h-[70dvh] max-w-350 items-center gap-10 px-5 py-16 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:px-14"
-    >
-      <div className="airmail-edge soft-shadow-paper paper-grain bg-surface text-ink relative -rotate-3 p-8 md:p-12">
-        <p className="text-ink-faded font-mono text-[11px] tracking-widest uppercase">
-          To:
+    <main className="px-3 pb-3 md:px-4 md:pb-4">
+      <div className="bg-vermilion text-paper flex min-h-[calc(100svh-var(--bar)-1rem)] flex-col justify-between gap-16 rounded-md p-5 md:p-[clamp(1.75rem,3vw,3.5rem)]">
+        <p className="max-w-[34ch] text-lg leading-snug font-medium md:text-xl">
+          Error 404. There&apos;s no page at this address. It may have moved, or
+          the link has a typo.
         </p>
-        <p className="border-rule mt-1 border-b border-dotted pb-1 font-mono text-sm uppercase">
-          /route-that-does-not-exist
-        </p>
-        <p className="border-rule mt-3 border-b border-dotted pb-1 font-mono text-sm uppercase">
-          Somewhere on the internet
-        </p>
-        <span className="rubber-stamp absolute top-6 right-6 text-xs md:text-sm">
-          Return to sender
-        </span>
-        <span className="rubber-stamp absolute -bottom-4 left-8 rotate-6 rounded-full px-4 py-3 text-[10px]">
-          Addressee unknown · 404
-        </span>
-      </div>
-      <div>
-        <p className="font-mono text-sm lowercase">
-          this page doesn&apos;t exist. check the address or head back.
-        </p>
-        <Link
-          href="/"
-          className="hover-lift border-ink bg-surface hover:text-accent mt-6 inline-flex min-h-11 items-center gap-3 border-2 px-5 font-mono text-xs font-bold tracking-widest uppercase transition-colors"
-        >
-          Back to the desk
-          <span aria-hidden="true" className="barcode h-4 w-10" />
-        </Link>
+        <div>
+          <h1 className="title text-[clamp(3.5rem,13vw,15rem)]">
+            Return to sender
+          </h1>
+          <Link
+            href="/"
+            className="bg-paper text-ink hover:bg-ink hover:text-paper mt-8 inline-block rounded-full px-7 py-4 text-lg font-semibold transition-colors"
+          >
+            Go to the homepage
+          </Link>
+        </div>
       </div>
     </main>
   );

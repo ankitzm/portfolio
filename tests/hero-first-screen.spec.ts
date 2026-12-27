@@ -27,16 +27,16 @@ for (const vp of DESKTOP) {
     await page.setViewportSize(vp);
     await page.goto("/");
     // The stamp lands on a JS spring, invisible to getAnimations(): wait
-    // until its box holds still.
+    // until it has started (it is unseen before) and its box holds still.
     await page.waitForFunction(() => {
       const w = window as unknown as { last?: string; still?: number };
-      const r = document
-        .querySelector("[data-hero-stamp]")!
-        .getBoundingClientRect();
+      const stamp = document.querySelector("[data-hero-stamp]")!;
+      if (getComputedStyle(stamp).opacity !== "1") return false;
+      const r = stamp.getBoundingClientRect();
       const now = `${r.top} ${r.width}`;
       w.still = now === w.last ? (w.still ?? 0) + 1 : 0;
       w.last = now;
-      return performance.now() > 600 && w.still > 15;
+      return w.still > 15;
     });
 
     const m = await page.evaluate(() => {

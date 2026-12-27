@@ -20,7 +20,7 @@ export function Header() {
   return (
     <>
       <header className="bg-mist gutter sticky top-0 z-50 flex h-(--bar) items-center justify-between font-semibold">
-        <div className="mr-auto h-11 min-w-0 flex-1 md:max-w-104 md:pr-8">
+        <div className="mr-auto h-11 w-[50vw] min-w-0 md:w-auto md:max-w-104 md:flex-1 md:pr-8">
           <RunnerLazy />
         </div>
         <nav className="hidden gap-9 md:flex">

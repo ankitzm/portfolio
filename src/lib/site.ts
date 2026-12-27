@@ -1,6 +1,7 @@
 /** Nav and socials. No server-only imports: client-safe. */
 
 export const nav = [
+  { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
   { href: "/experience", label: "Experience" },
   { href: "/#booking", label: "Contact" },

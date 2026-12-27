@@ -12,26 +12,6 @@ import { nav, socials } from "@/lib/site";
 const toggle =
   "h-12 min-w-24 shrink-0 cursor-pointer touch-manipulation rounded-full px-6";
 
-/** A house at the end of the postal run's road, standing on it. */
-function HomeLink({ onClick }: { onClick?: () => void }) {
-  return (
-    <Link
-      href="/"
-      aria-label="Home"
-      onClick={onClick}
-      className="grid size-11 shrink-0 place-items-end justify-center pb-[0.15rem]"
-    >
-      <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true">
-        <path
-          fill="currentColor"
-          fillRule="evenodd"
-          d="M11.2 2.3a1.2 1.2 0 0 1 1.6 0l9.4 8.4a1 1 0 0 1-.7 1.8H20V23h-5.5v-6.5a2.5 2.5 0 0 0-5 0V23H4V12.5H2.5a1 1 0 0 1-.7-1.8z"
-        />
-      </svg>
-    </Link>
-  );
-}
-
 export function Header() {
   const menu = useRef<HTMLDialogElement>(null);
   const path = usePathname();
@@ -40,11 +20,8 @@ export function Header() {
   return (
     <>
       <header className="bg-mist gutter sticky top-0 z-50 flex h-(--bar) items-center justify-between font-semibold">
-        <div className="mr-auto flex min-w-0 flex-1 md:max-w-96">
-          <div className="h-11 min-w-0 flex-1">
-            <RunnerLazy />
-          </div>
-          <HomeLink />
+        <div className="mr-auto h-11 min-w-0 flex-1 md:max-w-104 md:pr-8">
+          <RunnerLazy />
         </div>
         <nav className="hidden gap-9 md:flex">
           {nav.map((item) => (
@@ -76,8 +53,7 @@ export function Header() {
         className="menu overflow-y-auto"
       >
         <div className="gutter flex min-h-full flex-col justify-between gap-10 pb-8">
-          <div className="flex h-(--bar) items-center justify-between font-semibold">
-            <HomeLink onClick={close} />
+          <div className="flex h-(--bar) items-center justify-end font-semibold">
             <button
               type="button"
               onClick={close}

@@ -1,21 +1,18 @@
-import Link from "next/link";
-
 import type { Project } from "@/content";
 import { Stamp } from "./stamp";
 
-/** The latest stamps, spread out on the desk. Sized by the room it is given. */
+/**
+ * The latest stamps, spread out on the desk. Sized by the room it is given.
+ * Only a picture: the projects themselves follow further down.
+ */
 export function StampFan({ projects }: { projects: Project[] }) {
   return (
-    <Link
-      href="/#projects"
-      aria-label="See my latest projects"
-      className="stamp-fan"
-    >
+    <div aria-hidden="true" className="stamp-fan">
       {projects.map((project) => (
-        <span key={project.name}>
+        <div key={project.name}>
           <Stamp image={project.image} sizes="46vw" />
-        </span>
+        </div>
       ))}
-    </Link>
+    </div>
   );
 }

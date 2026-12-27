@@ -2,10 +2,17 @@
 
 import { useEffect } from "react";
 
-/** Inertia scrolling on the window. Skipped under reduced motion. */
+/**
+ * Inertia for mouse wheels. Touch screens have their own, and the library's
+ * touch listeners would only hold swipes up. Skipped under reduced motion.
+ */
 export function SmoothScroll() {
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      !matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)")
+        .matches
+    )
+      return;
     let lenis: { destroy: () => void } | undefined;
     let left = false;
     void import("lenis").then(({ default: Lenis }) => {

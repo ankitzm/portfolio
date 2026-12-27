@@ -54,46 +54,50 @@ export function useMail({
   envelope,
   letter,
 }: Record<"scene" | "envelope" | "letter", RefObject<HTMLElement | null>>) {
-  const { scrollYProgress: p } = useScroll({
+  const { scrollYProgress } = useScroll({
     target: scene,
     offset: ["start start", "end end"],
   });
+  // Read through a function, so nothing is handed to the browser's own scroll
+  // timeline: that one counts from below the header, and would fade things
+  // out ahead of the paper they belong to.
+  const p = useTransform(() => scrollYProgress.get());
   const layout = useLayout(envelope, letter);
   const now = useTransform(() => pose(p.get(), layout.get()));
 
   // 1. turn over
   const scale = useTransform(() =>
-    transform(p.get(), [0.03, 0.17], [1, now.get().scale]),
+    transform(p.get(), [0, 0.17], [1, now.get().scale]),
   );
   const envelopeY = useTransform(() =>
     p.get() < DRAW
-      ? transform(p.get(), [0.18, 0.34], [0, now.get().y])
+      ? transform(p.get(), [0, 0.34], [0, now.get().y])
       : now.get().y,
   );
-  const frontTurn = useTransform(p, [0.03, 0.18], [0, 90]);
+  const frontTurn = useTransform(p, [0, 0.18], [0, 90]);
   const frontSeen = useSeen(p, (v) => v < 0.18);
   const backTurn = useTransform(p, [0.18, 0.34], [-90, 0]);
   const backSeen = useSeen(p, (v) => v >= 0.18);
-  const besideOpacity = useTransform(p, [0.02, 0.09], [1, 0]);
-  const besideSeen = useSeen(p, (v) => v < 0.09);
+  const besideOpacity = useTransform(p, [0, 0.08], [1, 0]);
+  const besideSeen = useSeen(p, (v) => v < 0.08);
   // 2. open: the tip swings toward you, then lies back behind the letter
-  const flap = useTransform(p, [0.36, 0.52], [0, 180]);
+  const flap = useTransform(p, [0.32, 0.49], [0, 180]);
   const flapZ = useTransform(flap, (v) => (v < 90 ? 30 : 1));
   const outside = useSeen(flap, (v) => v < 90);
   const inside = useSeen(flap, (v) => v >= 90);
   // The light stays put while the paper turns through it.
   const tilt = useTransform(p, [0, 0.1], [-1.1, 0]);
-  const frontShade = useTransform(p, [0.03, 0.18], [0, 0.5]);
+  const frontShade = useTransform(p, [0, 0.18], [0, 0.5]);
   const backShade = useTransform(p, [0.18, 0.34], [0.5, 0]);
   const flapShade = useTransform(
     p,
-    [0.18, 0.34, 0.36, 0.44, 0.52],
+    [0.18, 0.31, 0.32, 0.41, 0.49],
     [0.5, 0, 0, 0.35, 0],
   );
   // 3. draw the letter out while the envelope drops away, then bring it close
   const letterY = useTransform(() => now.get().letterY);
   const letterScale = useTransform(() => now.get().letterScale);
-  const letterSeen = useSeen(p, (v) => v >= 0.35);
+  const letterSeen = useSeen(p, (v) => v >= 0.33);
 
   // 4. unfold it: the top part up, if it was folded, then the bottom down
   const topTurn = useTransform(() =>
@@ -111,6 +115,7 @@ export function useMail({
   return {
     beside: { opacity: besideOpacity, visibility: besideSeen },
     front: {
+      y: envelopeY,
       scale,
       rotate: tilt,
       rotateY: frontTurn,

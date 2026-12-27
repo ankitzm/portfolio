@@ -21,6 +21,12 @@ for (const vp of [
     await page.goto("/");
     await page.waitForTimeout(500);
 
+    expect(
+      await page
+        .locator(".scene-beside")
+        .evaluate((el) => getComputedStyle(el).opacity),
+      "faded before any scrolling",
+    ).toBe("1");
     const envelope = await page.locator("[data-hero-card]").evaluate((el) => ({
       width: (el as HTMLElement).offsetWidth,
       height: (el as HTMLElement).offsetHeight,
@@ -33,7 +39,7 @@ for (const vp of [
     const seen = await page.evaluate(async (once) => {
       const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
       const letter = $(".scene-letter");
-      const length = $(".scene").offsetHeight - $(".scene-stage").offsetHeight;
+      const length = $(".scene").offsetHeight - innerHeight;
       const parts = [...letter.querySelectorAll("[data-fold]")];
       let spill = 0;
       let early = false;
@@ -98,6 +104,94 @@ for (const vp of [
     });
   });
 }
+
+test("scene never stalls while a phone scrolls through it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto("/");
+  await page.waitForTimeout(800);
+  const stalls = await page.evaluate(async () => {
+    const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+    const length = $(".scene").offsetHeight - innerHeight;
+    const parts = [
+      ...document.querySelectorAll<HTMLElement>(
+        ".scene-front, .scene-back, .scene-letter, [data-flap], [data-fold]",
+      ),
+    ];
+    const pose = () => parts.map((el) => el.style.transform).join();
+    const stalls: number[] = [];
+    let last = "";
+    for (let y = 0; y < length * 0.96; y += 20) {
+      window.scrollTo({ top: y, behavior: "instant" });
+      await new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      );
+      if (pose() === last) stalls.push(y);
+      last = pose();
+    }
+    return stalls;
+  });
+  expect(stalls, "scrolled, and nothing moved").toEqual([]);
+});
+
+test.describe("on a phone", () => {
+  test.use({
+    viewport: { width: 390, height: 760 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("one swipe opens the letter, the next moves on", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForTimeout(1200);
+    const touch = await page.context().newCDPSession(page);
+    const swipe = async (from: number, to: number) => {
+      const at = (y: number) => [{ x: 195, y }];
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: at(from),
+      });
+      for (let i = 1; i <= 8; i++)
+        await touch.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: at(from + ((to - from) * i) / 8),
+        });
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+    };
+    const y = () => page.evaluate(() => Math.round(scrollY));
+    const end = await page.evaluate(
+      () =>
+        document.querySelector<HTMLElement>(".scene")!.offsetHeight -
+        innerHeight,
+    );
+
+    await swipe(600, 480);
+    await page.waitForTimeout(900);
+    const early = await y();
+    expect(early, "plays, not jumps").toBeGreaterThan(50);
+    expect(early, "plays, not jumps").toBeLessThan(end * 0.7);
+    await expect.poll(y, { timeout: 5000 }).toBe(end);
+    await expect(page.getByText("Keep the stamps")).toBeInViewport();
+
+    await swipe(600, 300);
+    await expect.poll(y, "leaves the scene").toBeGreaterThan(end + 100);
+    await page.waitForTimeout(1500); // momentum
+    await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), end);
+    await swipe(300, 420);
+    await expect.poll(y, { timeout: 5000 }).toBe(0);
+
+    // Left halfway, it finishes by itself.
+    await page.evaluate(
+      (top) => scrollTo({ top, behavior: "instant" }),
+      end * 0.7,
+    );
+    await expect.poll(y, { timeout: 5000 }).toBe(end);
+  });
+});
 
 test("reduced motion shows envelope and letter without errors", async ({
   page,

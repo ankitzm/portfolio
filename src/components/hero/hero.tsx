@@ -8,6 +8,7 @@ import { Flap, Pocket } from "./envelope";
 import { Letter } from "./letter";
 import { FOLDS } from "./pose";
 import { useMail } from "./use-mail";
+import { useSwipePlay } from "./use-swipe-play";
 
 const sheet =
   "absolute inset-x-3 top-2 bottom-5 md:inset-x-[clamp(1.5rem,3vw,3.5rem)] md:top-5 md:bottom-[clamp(1.75rem,4svh,3rem)]";
@@ -33,9 +34,14 @@ export function Hero({
   const envelope = useRef<HTMLDivElement>(null);
   const letter = useRef<HTMLDivElement>(null);
   const move = useMail({ scene, envelope, letter });
+  useSwipePlay(scene);
 
   return (
-    <section ref={scene} className="scene relative h-[400svh]">
+    // Reaches up behind the header, so the first pixel scrolled moves things.
+    <section
+      ref={scene}
+      className="scene relative -mt-(--bar) h-[300svh] pt-(--bar) lg:h-[400svh]"
+    >
       <div className="scene-stage sticky top-(--bar) h-[calc(100svh-var(--bar))] overflow-clip">
         {/* Inside of the envelope */}
         <m.div

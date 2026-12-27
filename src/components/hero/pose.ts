@@ -17,12 +17,13 @@ export const FOLDS = [0.24, 0.38, 0.38];
 
 /**
  * Scroll at which the letter starts out, is clear of the envelope, has its
- * top part up if that was folded, and lies open.
+ * top part up if that was folded, and lies open. Each step begins as the one
+ * before it ends: a stretch of scroll that moves nothing feels stuck.
  */
-export const DRAW = 0.54;
-export const CLEAR = 0.72;
+export const DRAW = 0.47;
+export const CLEAR = 0.68;
 export const HALF = 0.82;
-export const FULL = 0.94;
+export const FULL = 0.97;
 
 /**
  * Where the open envelope and its letter are at scroll `p`. Folded, the

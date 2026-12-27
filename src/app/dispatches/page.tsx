@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function DispatchesPage() {
   return (
     <main className="gutter min-h-[70svh] pt-[clamp(3rem,7vw,7rem)] pb-[clamp(6rem,11vw,11rem)]">
-      <h1 className="title text-[clamp(3.5rem,13vw,15rem)]">Dispatches</h1>
+      <h1 className="title text-[clamp(3.2rem,13vw,15rem)]">Dispatches</h1>
       {posts.length === 0 ? (
         <p className="mt-6 max-w-[36ch] text-lg leading-snug font-medium md:text-2xl">
           Nothing here yet. Until then, I write on{" "}

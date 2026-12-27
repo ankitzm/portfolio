@@ -53,8 +53,8 @@ export function AddressBook({ entries }: { entries: Experience[] }) {
             key={place(e)}
             className="border-ink border-t py-12 md:py-[clamp(4rem,7vw,7rem)]"
           >
-            <article className="grid gap-x-[6vw] gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-              <div className="flex items-start justify-between gap-6 md:flex-col">
+            <article className="grid grid-cols-1 gap-x-[6vw] gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+              <div className="flex items-start justify-between gap-4 md:flex-col md:gap-6">
                 <Reveal above={!i}>
                   <h2 className="title text-[clamp(2.5rem,5.6vw,6rem)]">
                     {place(e)}
@@ -64,7 +64,7 @@ export function AddressBook({ entries }: { entries: Experience[] }) {
                   </p>
                   <p className="mt-1 md:text-lg">{e.date}</p>
                 </Reveal>
-                <Press className="w-24 shrink-0 md:w-40">
+                <Press className="w-[24vw] max-w-24 shrink-0 md:w-40 md:max-w-none">
                   <Postmark
                     place={place(e)}
                     date={[

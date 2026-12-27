@@ -5,12 +5,13 @@ import { usePathname } from "next/navigation";
 import { useRef } from "react";
 
 import { ExternalLink } from "@/components/external-link";
-import { RunnerLazy } from "@/components/runner/runner-lazy";
+// import { RunnerLazy } from "@/components/runner/runner-lazy";
 import { nav, socials } from "@/lib/site";
+import { Mascot } from "./mascot";
 
-/** Menu and Close: same size, same corner, so one thumb does both. */
+/** Menu and Close: plain words, but a thumb-sized area around them. */
 const toggle =
-  "h-12 min-w-24 shrink-0 cursor-pointer touch-manipulation rounded-full px-6";
+  "-mr-5 h-12 min-w-20 shrink-0 cursor-pointer touch-manipulation px-5 text-right";
 
 export function Header() {
   const menu = useRef<HTMLDialogElement>(null);
@@ -20,9 +21,14 @@ export function Header() {
   return (
     <>
       <header className="bg-mist gutter sticky top-0 z-50 flex h-(--bar) items-center justify-between font-semibold">
+        <Link href="/" aria-label="Home" className="-ml-1 py-1">
+          <Mascot />
+        </Link>
+        {/* The playable postal run, switched off for now. To bring it back,
+            put this in place of the link above:
         <div className="mr-auto h-11 w-[50vw] min-w-0 md:w-auto md:max-w-104 md:flex-1 md:pr-8">
           <RunnerLazy />
-        </div>
+        </div> */}
         <nav className="hidden gap-9 md:flex">
           {nav.map((item) => (
             <Link
@@ -39,7 +45,7 @@ export function Header() {
           type="button"
           aria-haspopup="dialog"
           onClick={() => menu.current?.showModal()}
-          className={`${toggle} bg-ink text-paper ml-3 md:hidden`}
+          className={`${toggle} md:hidden`}
         >
           Menu
         </button>
@@ -54,11 +60,7 @@ export function Header() {
       >
         <div className="gutter flex min-h-full flex-col justify-between gap-10 pb-8">
           <div className="flex h-(--bar) items-center justify-end font-semibold">
-            <button
-              type="button"
-              onClick={close}
-              className={`${toggle} bg-paper text-ink`}
-            >
+            <button type="button" onClick={close} className={toggle}>
               Close
             </button>
           </div>

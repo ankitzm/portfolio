@@ -126,6 +126,35 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Links within a page; mice get theirs from smooth-scroll.tsx. */
+  @media (pointer: coarse) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* A wave, a pause, a wave. */
+  .wave {
+    animation: wave 4s ease-in-out infinite;
+    transform-origin: 33px 19px;
+  }
+
+  @keyframes wave {
+    0%,
+    30%,
+    100% {
+      rotate: 0deg;
+    }
+    6%,
+    18% {
+      rotate: -24deg;
+    }
+    12%,
+    24% {
+      rotate: 14deg;
+    }
+  }
+
   .fade-in {
     animation: fade-in 0.3s ease-out;
   }

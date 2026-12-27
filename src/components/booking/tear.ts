@@ -12,6 +12,9 @@ import { drawShot, type Point } from "./web";
 const MARGIN = 260;
 export const PERSPECTIVE = 1300;
 
+/** How much of its curl the stub keeps once it is off. */
+const KEPT = 0.85;
+
 /** Measured once per tear, in units: everything the webs need to aim. */
 type Field = {
   ctx: CanvasRenderingContext2D;
@@ -38,6 +41,7 @@ export function createTear(root: HTMLElement, surface: HTMLCanvasElement) {
       whole: part("whole", band),
       ripped: part("ripped", band),
       shade: part("shade", band),
+      turn: "",
     }),
   );
 
@@ -94,13 +98,15 @@ export function createTear(root: HTMLElement, surface: HTMLCanvasElement) {
   };
 
   /** The freed bands curl, each carrying the ones above it. */
-  const curl = (s: number, spring: number) => {
+  const curl = (s: number, amount: number) => {
     let bend = 0;
-    for (const { band, middle, whole, ripped, shade } of chain) {
+    for (const link of chain) {
+      const { band, middle, whole, ripped, shade } = link;
       const free = smooth((s - middle) / 0.3 + 0.12);
-      const hinge = 6.4 * free * spring;
+      const hinge = 6.4 * free * amount;
       bend += hinge;
-      band.style.transform = `rotateX(${-hinge}deg) rotateZ(${0.5 * free * spring}deg)`;
+      link.turn = `rotateX(${-hinge}deg) rotateZ(${0.5 * free * amount}deg)`;
+      band.style.transform = link.turn;
       const open = s > middle;
       whole.style.visibility = open ? "hidden" : "visible";
       ripped.style.visibility = open ? "visible" : "hidden";
@@ -110,9 +116,9 @@ export function createTear(root: HTMLElement, surface: HTMLCanvasElement) {
 
   /** One frame: `s` of the seam is open, `t` seconds since it let go. */
   const draw = (s: number, t: number) => {
-    // Let go, the paper springs back to flat.
-    const spring = Math.exp(-6 * t) * Math.cos(15 * t);
-    curl(s, spring);
+    // Let go, the paper trembles, but stays as bent as the rip left it.
+    const curled = KEPT + (1 - KEPT) * Math.exp(-6 * t) * Math.cos(15 * t);
+    curl(s, curled);
 
     const l = pull(t, LEFT);
     const r = pull(t, RIGHT);
@@ -131,14 +137,16 @@ export function createTear(root: HTMLElement, surface: HTMLCanvasElement) {
 
     // The sheet is held down by the other hand, and strains.
     const strain = Math.sin(s * 31) * 0.12 * s * (1 - s) * 4;
+    // Once caught, each half is carried off just as it hung: the webs move
+    // it, and swing it a little, but never straighten it.
     const sheetMove = (k: number) =>
-      `perspective(${PERSPECTIVE * k}px) translate3d(${(sheetX - 6 * loose + l.knock - 12 * l.lean - outLeft * l.gone) * k}px, ${(sheetY + 5 * loose - 10 * l.lean - 70 * l.gone) * k}px, ${40 * l.lean * k}px) rotateY(${-7 * l.lean - 38 * l.gone}deg) rotateZ(${-0.5 * s + strain - 0.8 * loose + 1.5 * l.lean + 13 * l.gone + l.knock * 0.06}deg)`;
+      `perspective(${PERSPECTIVE * k}px) translate3d(${(sheetX - 6 * loose + l.knock - 12 * l.lean - outLeft * l.gone) * k}px, ${(sheetY + 10 * loose - 60 * l.gone) * k}px, ${40 * l.lean * k}px) rotateY(${-16 * l.gone}deg) rotateZ(${-0.5 * s + strain - 1.6 * loose - 5 * l.gone + l.knock * 0.06}deg)`;
     const stubMove = (k: number) =>
-      `translate3d(${(stubX + 10 * loose - r.knock + 14 * r.lean + outRight * r.gone) * k}px, ${(stubY + 16 * loose - 14 * r.lean - 90 * r.gone) * k}px, ${60 * r.lean * k}px) rotateY(${12 * r.lean + 42 * r.gone}deg) rotateZ(${1.2 * s + 5 * loose - 7 * r.lean - 20 * r.gone - r.knock * 0.15}deg)`;
+      `translate3d(${(stubX + 12 * loose - r.knock + 14 * r.lean + outRight * r.gone) * k}px, ${(stubY + 26 * loose - 80 * r.gone) * k}px, ${40 * r.lean * k}px) rotateY(${16 * r.gone}deg) rotateZ(${1.2 * s + 6 * loose + 7 * r.gone - r.knock * 0.15}deg)`;
     sheet.style.transform = sheetMove(unit);
     stub.style.transform = stubMove(unit);
     shadow.style.opacity = `${0.25 + 0.75 * smooth(s * 1.4) * (1 - 0.6 * loose)}`;
-    shadow.style.transform = `translate(${(shadeX + 6 * loose + outRight * r.gone) * unit}px, ${(shadeY + 14 * loose) * unit}px) scale${below ? "X" : "Y"}(${1 - 0.35 * s * Math.max(0, spring)})`;
+    shadow.style.transform = `translate(${(shadeX + 6 * loose + outRight * r.gone) * unit}px, ${(shadeY + 14 * loose) * unit}px) scale${below ? "X" : "Y"}(${1 - 0.35 * s * curled})`;
 
     if (!t || !field) return;
     const {
@@ -166,9 +174,27 @@ export function createTear(root: HTMLElement, surface: HTMLCanvasElement) {
         y: MARGIN + page.h / 2 + p.y / p.w,
       };
     };
-    const stubIs = new DOMMatrix(stubMove(1));
+    // The stub is curled, so a spot on it is wherever its band has gone.
+    const [breadth, length] = below ? [tab.h, tab.w] : [tab.w, tab.h];
+    const step = length / chain.length;
+    let hinge = new DOMMatrix(stubMove(1))
+      .rotate(below ? 90 : 0)
+      .translate(0, length / 2);
+    const links = chain.map(({ turn }, k) => {
+      hinge = hinge.translate(0, k && -step).multiply(new DOMMatrix(turn));
+      return hinge;
+    });
     const onStub = (x: number, y: number): Point => {
-      const p = stubIs.transformPoint({ x: x - tab.w / 2, y: y - tab.h / 2 });
+      // From its bottom end, along the chain; and from its middle, across.
+      const along = below ? x : length - y;
+      const k = Math.min(
+        links.length - 1,
+        Math.max(0, Math.floor(along / step)),
+      );
+      const p = links[k].transformPoint({
+        x: (below ? y : x) - breadth / 2,
+        y: k * step - along,
+      });
       // The stub's parent holds the perspective, centred at 50% 50%.
       const near = PERSPECTIVE / (PERSPECTIVE - p.z);
       return {
@@ -177,7 +203,7 @@ export function createTear(root: HTMLElement, surface: HTMLCanvasElement) {
       };
     };
 
-    const radius = Math.min(150, page.w * 0.34);
+    const radius = Math.min(72, page.w * 0.16);
     drawShot(
       ctx,
       {
@@ -200,9 +226,12 @@ export function createTear(root: HTMLElement, surface: HTMLCanvasElement) {
       {
         ...r,
         from: { x: width + 30 + 900 * r.gone, y: MARGIN + tab.y - 60 },
-        hit: { x: tab.w * 0.52, y: tab.h * 0.46 },
+        // Low on the stub, where it has curled least.
+        hit: below
+          ? { x: tab.w * 0.42, y: tab.h * 0.5 }
+          : { x: tab.w * 0.5, y: tab.h * 0.58 },
         place: onStub,
-        radius: Math.min(radius, Math.min(tab.w, tab.h) * 0.62),
+        radius: Math.min(radius, breadth * 0.42),
         time: t + 1,
       },
       ink,

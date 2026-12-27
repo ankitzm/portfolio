@@ -29,7 +29,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${mona.variable} antialiased`}>
       <body className="font-sans">
-        <SpeedInsights />
         <MotionProvider>
           <SmoothScroll />
           <ConsoleEgg />
@@ -37,7 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <Footer />
         </MotionProvider>
-        <Analytics />
+        {/* Vercel serves these; in development they only log errors. */}
+        {process.env.NODE_ENV === "production" && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </body>
     </html>
   );

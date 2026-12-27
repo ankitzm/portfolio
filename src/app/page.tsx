@@ -5,8 +5,11 @@ import paper from "@/assets/paper.webp";
 import { AddressList } from "@/components/experience/addresses";
 import { BookingLazy } from "@/components/booking/booking-lazy";
 import { Enclosures } from "@/components/projects/enclosures";
+import { StampFan } from "@/components/projects/stamp-fan";
 import { Hero } from "@/components/hero/hero";
 import { experience, projects } from "@/content";
+
+const latest = projects.slice(0, 4);
 
 export default function Home() {
   // The envelope is the first thing on screen, and its paper is only named
@@ -15,13 +18,16 @@ export default function Home() {
 
   return (
     <main>
-      <Hero projectCount={projects.length} />
+      <Hero
+        projectCount={projects.length}
+        enclosed={<StampFan projects={latest} />}
+      />
 
       <section id="projects" aria-label="Latest projects">
-        <Enclosures projects={projects.slice(0, 4)} />
+        <Enclosures projects={latest} />
         <div className="bg-mist gutter relative flex flex-wrap items-end justify-between gap-8 py-[clamp(5rem,11vw,11rem)]">
           <h2 className="title max-w-[12ch] text-[clamp(3rem,9vw,10rem)]">
-            There are {projects.length - 4} more in the album
+            There are {projects.length - latest.length} more in the album
           </h2>
           <Link
             href="/projects"

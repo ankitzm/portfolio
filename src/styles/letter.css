@@ -113,7 +113,7 @@
 @media (max-aspect-ratio: 1/1) {
   .scene-stage {
     --mail-height: calc((100vw - 1.5rem) * 0.76);
-    --mail-top: calc((100svh - var(--bar) - var(--mail-height) - 10rem) / 2);
+    --mail-top: clamp(0.75rem, 3svh, 3rem);
   }
   .envelope-size {
     top: var(--mail-top);
@@ -121,7 +121,16 @@
     height: var(--mail-height);
   }
   .scene-beside {
-    top: calc(var(--mail-top) + var(--mail-height) + 1.75rem);
+    top: calc(var(--mail-top) + var(--mail-height) + clamp(2rem, 6svh, 5rem));
+    bottom: 0;
+  }
+  .scene-status {
+    font-size: clamp(1.125rem, min(5.6vw, 3svh), 2.75rem);
+  }
+  /* Lying open, it leaves some desk above and below. */
+  .scene-letter {
+    top: 3svh;
+    bottom: 9svh;
   }
   .letter-text {
     font-size: clamp(1.05rem, min(5.7vw, 3svh), 3rem);

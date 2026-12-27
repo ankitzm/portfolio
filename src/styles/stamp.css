@@ -46,3 +46,47 @@
   mix-blend-mode: multiply;
   opacity: 0.72;
 }
+
+/* Overlapping stamps, as large as fit; none at all if that is too small. */
+.stamp-fan {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+}
+
+.stamp-fan > * {
+  --width: min(46cqw, 95cqh);
+  position: absolute;
+  top: calc(50cqh - var(--width) * 0.38);
+  left: calc((100cqw - var(--width)) / 3 * var(--place));
+  width: var(--width);
+  rotate: var(--turn);
+}
+
+.stamp-fan > :nth-child(1) {
+  --place: 0;
+  --turn: -7deg;
+}
+
+.stamp-fan > :nth-child(2) {
+  --place: 1;
+  --turn: 4deg;
+}
+
+.stamp-fan > :nth-child(3) {
+  --place: 2;
+  --turn: -3deg;
+}
+
+.stamp-fan > :nth-child(4) {
+  --place: 3;
+  --turn: 6deg;
+}
+
+@container (height < 6rem) {
+  .stamp-fan > * {
+    display: none;
+  }
+}

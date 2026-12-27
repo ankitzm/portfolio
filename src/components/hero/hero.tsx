@@ -1,7 +1,7 @@
 "use client";
 
 import * as m from "motion/react-m";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { AddressSide, CallLink, STATUS } from "./address-side";
 import { Flap, Pocket } from "./envelope";
@@ -21,7 +21,14 @@ const mail = `${sheet} envelope-size`;
  * sheet with its own transform, tied to scroll, so it runs backwards just as
  * well. use-mail.ts does the moving; this stacks the sheets, back to front.
  */
-export function Hero({ projectCount }: { projectCount: number }) {
+export function Hero({
+  projectCount,
+  enclosed,
+}: {
+  projectCount: number;
+  /** Shown under the envelope on a tall screen, where there is room. */
+  enclosed: ReactNode;
+}) {
   const scene = useRef<HTMLElement>(null);
   const envelope = useRef<HTMLDivElement>(null);
   const letter = useRef<HTMLDivElement>(null);
@@ -86,12 +93,13 @@ export function Hero({ projectCount }: { projectCount: number }) {
         {/* A landscape envelope leaves no room for these on a tall screen */}
         <m.div
           style={move.beside}
-          className="scene-beside tall:flex absolute inset-x-6 hidden flex-col items-start gap-6"
+          className="scene-beside tall:flex absolute inset-x-6 hidden flex-col items-start"
         >
-          <p className="max-w-[30ch] text-lg leading-snug font-medium md:text-2xl">
+          <p className="scene-status mb-[clamp(1.25rem,3svh,2.5rem)] leading-snug font-medium text-balance">
             {STATUS}
           </p>
           <CallLink />
+          {enclosed}
         </m.div>
       </div>
     </section>

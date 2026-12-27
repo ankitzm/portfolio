@@ -6,7 +6,7 @@ import portrait from "@/assets/portrait.jpeg";
 import { Postmark } from "@/components/postmark";
 
 export const STATUS =
-  "Open to freelance and full-time work. Scroll to open the letter.";
+  "Open to freelance and full\u2011time work. Scroll to open the letter.";
 
 export function CallLink() {
   return (

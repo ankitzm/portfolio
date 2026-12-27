@@ -148,3 +148,13 @@ body {
     }
   }
 }
+
+/* The road runs in from nowhere and out again. */
+.runner-track {
+  mask: linear-gradient(
+    90deg,
+    transparent,
+    #000 0.4rem calc(100% - 0.5rem),
+    transparent
+  );
+}

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef } from "react";
 
 import { ExternalLink } from "@/components/external-link";
+import { RunnerLazy } from "@/components/runner/runner-lazy";
 import { nav, socials } from "@/lib/site";
 
 export function Header() {
@@ -18,6 +19,9 @@ export function Header() {
         <Link href="/" className="tap text-lg tracking-tight">
           Ankit Singh
         </Link>
+        <div className="mr-auto ml-4 h-11 max-w-72 flex-1 max-md:mr-4 md:ml-6">
+          <RunnerLazy />
+        </div>
         <nav className="hidden gap-9 md:flex">
           {nav.map((item) => (
             <Link

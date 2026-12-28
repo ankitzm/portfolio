@@ -7,7 +7,7 @@ import { tornBottom, tornRight } from "@/lib/paper";
 
 const details = [
   ["Length", "15 min"],
-  ["Where", "Video call"],
+  ["Where", "Google Meet"],
   ["Fare", "Free"],
 ] as const;
 
@@ -27,7 +27,7 @@ export function Sheet() {
         Discovery call, first class
       </p>
       <p className="title mt-4 text-[clamp(2rem,10.5vw,3rem)] lg:text-7xl">
-        Let&apos;s build something great
+        Let&apos;s make Beautiful Products
       </p>
       <div className="flex flex-1 items-center gap-3 font-semibold lg:gap-5 lg:text-xl">
         Ankit

@@ -1,29 +1,24 @@
 import type { Metadata } from "next";
 
-import { Passport } from "@/components/passport";
-import { SectionHead } from "@/components/section-head";
-import { getExperience } from "@/lib/data";
+import { AddressBook } from "@/components/experience/addresses";
+import { experience } from "@/content";
 
 export const metadata: Metadata = {
-  title: "Passport — Ankit Singh",
-  description: "Work history across Bytebell, Router Protocol, ThirdFi and more, stamped like visas.",
+  title: "Experience — Ankit Singh",
+  description:
+    "Work history across Bytebell, Router Protocol, ThirdFi and more since 2021.",
 };
 
-export default async function ExperiencePage() {
-  const entries = await getExperience();
-
+export default function ExperiencePage() {
   return (
-    <main data-ground="navy" className="bg-ground-navy text-paper">
-      <div className="mx-auto max-w-350 px-5 pt-[clamp(4.5rem,9vw,8.5rem)] md:px-14">
-        <SectionHead
-          as="h1"
-          title="Passport"
-          meta="Republic of shipped software"
-        />
-      </div>
-      <div className="-mt-16 pb-10 md:-mt-24">
-        <Passport entries={entries} />
-      </div>
+    <main className="bg-sky gutter pt-[clamp(3rem,7vw,7rem)] pb-[clamp(2rem,4vw,4rem)]">
+      <h1 className="title text-[clamp(3.5rem,13vw,15rem)]">
+        Previous addresses
+      </h1>
+      <p className="mt-6 mb-14 max-w-[36ch] text-lg leading-snug font-medium md:mb-24 md:text-2xl">
+        {experience.length} places I&apos;ve worked since 2021, newest first.
+      </p>
+      <AddressBook entries={experience} />
     </main>
   );
 }

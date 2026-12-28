@@ -1,39 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Bricolage_Grotesque,
-  Courier_Prime,
-  Hanken_Grotesk,
-} from "next/font/google";
+import { Mona_Sans } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
-import { MotionProvider } from "@/components/reveal";
-import { ConsoleEgg } from "@/components/console-egg";
-import { SmoothScroll } from "@/components/smooth-scroll";
-import { getProjects } from "@/lib/data";
-import { SpeedInsights } from "@vercel/speed-insights/next"
+import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
+import { MotionProvider } from "@/components/layout/motion-provider";
+import { ConsoleEgg } from "@/components/layout/console-egg";
+import { SmoothScroll } from "@/components/layout/smooth-scroll";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  axes: ["opsz", "wdth"],
-  display: "swap",
-  variable: "--font-bricolage",
-});
-
-const hanken = Hanken_Grotesk({
-  subsets: ["latin"],
-  // Body text only, never above the fold: don't compete with the h1 font.
-  preload: false,
-  display: "swap",
-  variable: "--font-hanken",
-});
-
-const courier = Courier_Prime({
-  weight: ["400", "700"],
+const mona = Mona_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-courier",
+  variable: "--font-mona",
 });
 
 export const metadata: Metadata = {
@@ -43,26 +22,31 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6edd6",
+  themeColor: "#e4edf3",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const projects = await getProjects();
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`paper-page ${bricolage.variable} ${hanken.variable} ${courier.variable} antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${mona.variable} antialiased`}
     >
       <body className="font-sans">
-        <SpeedInsights />
         <MotionProvider>
           <SmoothScroll />
           <ConsoleEgg />
-          <Header projectCount={projects.length} />
+          <Header />
           {children}
           <Footer />
         </MotionProvider>
-        <Analytics />
+        {/* Vercel serves these; in development they only log errors. */}
+        {process.env.NODE_ENV === "production" && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </body>
     </html>
   );

@@ -1,0 +1,116 @@
+[
+  {
+    "company": "Bytebell",
+    "role": "Software Developer",
+    "date": "April '26 - August '26",
+    "description": [
+      "Owned the code-ingestion engine for an AI context layer, rebuilding a scattered pipeline into clean, modular packages.",
+      "Built OAuth-based repo ingestion across GitHub, GitLab, and Bitbucket, plus an MCP server exposing search and retrieval over HTTP.",
+      "Cut ingestion cost by ~50% and retrieval latency by ~60% via token reduction and OpenRouter prompt caching.",
+      "Ran SWE-bench evals and a 14-model cost/quality comparison that set the model routing decision."
+    ],
+    "skills": [
+      "TypeScript",
+      "NestJS",
+      "Neo4j",
+      "OpenRouter",
+      "MCP",
+      "BullMQ",
+      "Docker"
+    ]
+  },
+  {
+    "company": "",
+    "role": "Freelancing",
+    "date": "October '25 - Present",
+    "description": [
+      "Building websites and full-stack apps for clients using Next.js, Vue.js and NestJS.",
+      "Designed dashboards, landing pages, and tools with clean UI/UX.",
+      "Scoped and delivered work directly with clients, from first call to shipped product.",
+      "Learning system design and automation with AI."
+    ],
+    "skills": [
+      "Next.js",
+      "React",
+      "Vue.js",
+      "Node.js",
+      "NestJS",
+      "TypeScript",
+      "Rust"
+    ]
+  },
+  {
+    "company": "Router Protocol",
+    "role": "Full Stack Developer",
+    "date": "March '24 - October '25",
+    "description": [
+      "Developed [Router Nitro v2](https://routernitro.com/swap), improving cross-chain swap UX with a modular architecture that made new chain integrations faster.",
+      "Built the full [CEX withdrawal](https://x.com/routerprotocol/status/1904176702873633007) flow: 60+ users on day one, with direct bridging across 30+ chains.",
+      "Built Meme Duels, Router's real-time tap-trading game on Solana, end to end: React front end, Node.js game backend, Privy wallet auth. Shipped to beta.",
+      "Co-developed the [Tangled SDK](https://www.npmjs.com/package/@tangled3/react) for multichain integrations (EVM, Solana, Sui, Cosmos, Tron and more), and tuned the NestJS + PostgreSQL rewards backend for ~40% faster queries."
+    ],
+    "skills": [
+      "Nodejs/Nestjs",
+      "React/Nextjs",
+      "Solana",
+      "Wallets",
+      "Web3 UX",
+      "Postgres/MongoDB",
+      "Optimizations"
+    ]
+  },
+  {
+    "company": "ThirdFi",
+    "role": "Dev. Advocate/Developer",
+    "date": "April '23 - September '23",
+    "description": [
+      "Created [Product](https://docs.thirdfi.org/product/overview) and [API Docs](https://thirdfi.readme.io/reference/introduction) with sample applications.",
+      "Wrote multiple [Getting Started](https://www.blog.thirdfi.org/) guides covering blockchain concepts and API usage.",
+      "Delivered Web3 workshops across several Discord communities, including LearnWeb3.",
+      "Contributed to the DerpDEX launch on zkSync and Base, and wrote its protocol, product, and getting-started docs on GitBook."
+    ],
+    "skills": [
+      "Nodejs",
+      "Postman",
+      "JavaScript",
+      "TypeScript",
+      "APIs",
+      "WebSocket",
+      "Webhooks",
+      "Documentation",
+      "Chrome Extension"
+    ]
+  },
+  {
+    "company": "BlockTrain",
+    "role": "Content Creator",
+    "date": "May '22 - September '22",
+    "description": [
+      "Published daily blogs on [Medium](https://medium.com/@0xblocktrain) and [Hashnode](https://blocktrain.hashnode.dev/).",
+      "Created educational videos on BlockTrain’s [YouTube](https://www.youtube.com/c/Blocktrain).",
+      "Hosted blockchain meetups across Indian colleges.",
+      "Built demo projects for workshops and teaching sessions."
+    ],
+    "skills": ["Writing", "JavaScript", "Communication", "Blockchain"]
+  },
+  {
+    "company": "PrepBytes · API Hacks",
+    "role": "Community & Events",
+    "date": "August '21 - February '22",
+    "description": [
+      "Grew engagement in PrepBytes’ coding challenges and workshops, including a contest with 700+ registrations.",
+      "Worked with student communities to help members improve their coding skills.",
+      "Organized API Hacks 2, a beginner hackathon focused on learning and building with APIs.",
+      "Ran participant workshops on Tech Phantom's YouTube channel."
+    ],
+    "skills": [
+      "Community",
+      "Workshops",
+      "Event Management",
+      "Hackathon",
+      "JavaScript",
+      "C++",
+      "Postman"
+    ]
+  }
+]

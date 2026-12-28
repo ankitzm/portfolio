@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ankit Singh's portfolio
 
-## Getting Started
+The site is one letter: an envelope that opens as you scroll, projects as
+stamps, past jobs as addresses, and a ticket you tear to book a call.
 
-First, run the development server:
+Next.js (App Router, every page static), Tailwind 4, Motion, Lenis.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev      # http://localhost:3000
+pnpm build && pnpm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things are
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Folder                    | What                                                              |
+| ------------------------- | ----------------------------------------------------------------- |
+| `src/content`             | Projects, jobs and posts, as JSON. **Edit the site's facts here** |
+| `src/app`                 | Pages, and `globals.css` with colours and base styles             |
+| `src/styles`              | Styles Tailwind can't express, one file per object                |
+| `src/components/hero`     | The opening scene. `pose.ts` is timing, `use-mail.ts` movement    |
+| `src/components/booking`  | Ticket, its tear, and the Cal.com picker (`cal.ts` is the API)    |
+| `src/components/projects` | Stamps. `designs.ts` gives each project its art and colour        |
+| `src/components/layout`   | Header, footer, smooth scrolling, animation loading               |
+| `src/assets`              | Images the site serves                                            |
+| `design/engravings`       | Full-tone masters of the stamp art. Not served                    |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Add a project
 
-## Learn More
+1. Add it at the top of `src/content/projects.json`.
+2. Put its line art, dark on transparent, in `src/assets/engravings`.
+3. Give it a colour in `src/components/projects/designs.ts`. The build fails
+   if you forget.
 
-To learn more about Next.js, take a look at the following resources:
+## Rules of the design
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Flat grounds. Only things you handle (envelope, letter, ticket) have texture.
+- Colours are defined in CSS only, never in components.
+- Size in `rem`, not `px`: the page scales up on 2K and 4K screens.
+- `m.div` from `motion/react-m`, not `motion.div`: the animation engine loads
+  after first paint.
+- Reduced motion always has a still version.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Check it
 
-## Deploy on Vercel
+```bash
+pnpm lint && pnpm format:check && npx tsc --noEmit
+pnpm build && npx next start -p 3100
+BASE_URL=http://localhost:3100 npx playwright test
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run the tests against a build: they also check the security headers, which are
+looser in development. Bookings are intercepted, so no test makes a real one.

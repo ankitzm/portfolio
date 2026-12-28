@@ -1,0 +1,61 @@
+/*
+ * The lighthouse beam. color-dodge brightens what it crosses in proportion
+ * to how light that already is, so it glows faintly on the sky and lights
+ * the lettering up fully.
+ */
+.beam {
+  mix-blend-mode: color-dodge;
+  /* Opaque greys, not alpha: black dodges nothing, lighter dodges more. */
+  background: radial-gradient(
+    farthest-side at 100% 50%,
+    rgb(236 230 214),
+    rgb(196 188 168) 10%,
+    rgb(176 168 150) 45%,
+    rgb(140 134 120) 72%,
+    black
+  );
+  mask: conic-gradient(
+    from 258deg at 100% 50%,
+    transparent 2deg,
+    #000 9deg 15deg,
+    transparent 22deg
+  );
+}
+
+.lamp-glow {
+  background: radial-gradient(
+    closest-side,
+    rgb(255 244 205 / 0.95),
+    rgb(255 236 180 / 0.28) 30%,
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bob {
+    animation: bob 5.5s ease-in-out infinite alternate;
+    transform-origin: 32% 92%;
+  }
+
+  .swell {
+    animation: swell 7s ease-in-out infinite alternate;
+  }
+
+  @keyframes bob {
+    from {
+      transform: translateY(-0.6%) rotate(-0.7deg);
+    }
+    to {
+      transform: translateY(1.2%) rotate(0.8deg);
+    }
+  }
+
+  @keyframes swell {
+    from {
+      transform: translate(-0.7%, 0.6%) scale(1.02);
+    }
+    to {
+      transform: translate(0.7%, -0.8%) scale(1.02);
+    }
+  }
+}

@@ -9,15 +9,17 @@ import { ProjectLinks } from "./project-links";
  */
 export function Enclosures({ projects }: { projects: Project[] }) {
   return (
-    <ul>
+    // The gaps are dwell: a stamp holds the screen for a while before the next
+    // starts to cover it. They are the list's, not margins on the stamps: a
+    // margin has to fit in the list too, and would push the stack up before
+    // the last one lands. The empty item at the end holds that one as well.
+    <ul className="flex flex-col gap-[30svh] [@media(min-height:34rem)]:after:content-['']">
       {projects.map((project) => {
         const design = stampDesign(project.image);
         return (
           <li
             key={project.name}
-            // The margin is dwell: a stamp holds the screen for a while
-            // before the next one starts to cover it.
-            className="perf-lg perf-over top-(--bar) h-[calc(100svh-var(--bar))] min-h-120 not-last:mb-[30svh] [@media(min-height:34rem)]:sticky"
+            className="perf-lg perf-over top-(--bar) h-[calc(100svh-var(--bar))] min-h-120 shrink-0 [@media(min-height:34rem)]:sticky"
           >
             <article className="perf bg-paper h-full p-4 md:p-[clamp(1.25rem,2vw,2.25rem)]">
               <div

@@ -75,14 +75,13 @@ export function Letter({
       </Fold>
       <Fold className="letter-creased">
         <p className="letter-text">
-          For more than four years I&apos;ve been building web3 products, SDKs
-          and interfaces people actually enjoy using. I write the code, and the
-          docs that explain it.
+          For more than four years I&apos;ve been building AI native products, SDKs, blockchain systems that moves money
+          and interfaces people actually enjoy using.
         </p>
       </Fold>
       <Fold turn={folds.bottom} hinge="top" className="rounded-b-sm">
         <p className="letter-text">
-          These days I work directly with clients, from first call to shipped
+          Now I work directly with clients, from first call to shipped
           product. I&apos;ve enclosed my four latest projects of {projectCount}.
           Keep the stamps.
         </p>
